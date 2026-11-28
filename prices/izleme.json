@@ -1,0 +1,34 @@
+{
+ "lists": [
+  {
+   "id": "2026-11-28-teknoloji",
+   "title": "Teknoloji adayları",
+   "stocks": [
+    {
+     "symbol": "SATL",
+     "name": "Satellogic",
+     "currency": "USD",
+     "note": "Uydu görüntüleme. Q3 2026: gelir 16,0 M$ (+%342), 2. çeyrek üst üste pozitif düz. FAVÖK, nakit 109 M$. Risk: devlet sözleşmelerine bağımlı, dalgalı gelir. Kısa listede 1."
+    },
+    {
+     "symbol": "POET",
+     "name": "POET Technologies",
+     "currency": "USD",
+     "note": "Veri merkezi/YZ için optik motor. Q3 2026: gelir 1,03 M$, nakit 774 M$, Lumilens 50 M$ sipariş; seri üretim 2027. Kısa listede 2."
+    },
+    {
+     "symbol": "RGTI",
+     "name": "Rigetti Computing",
+     "currency": "USD",
+     "note": "Kuantum bilgisayar. Q3 2026: gelir 1,4 M$ (beklentinin altında), nakit 497 M$, borç yok. 2026 hedefi 20 M$ C-DAC teslimine bağlı. Değerleme gelire göre çok yüksek."
+    },
+    {
+     "symbol": "LWLG",
+     "name": "Lightwave Logic",
+     "currency": "USD",
+     "note": "Elektro-optik polimer. 9 ay gelir ~0,1 M$, seri üretim geliri 2028'den önce beklenmiyor, nakit 87,8 M$ (Mart 2028'e kadar). Seyreltme riski."
+    }
+   ]
+  }
+ ]
+}

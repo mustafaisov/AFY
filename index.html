@@ -95,7 +95,7 @@ ol{margin:6px 0 0;padding-left:20px;line-height:1.8}
 'use strict';
 // ---------- Yardımcılar ----------
 const KEY = 'aileFinans_v1';
-const APP_VERSION = '1.14.1';
+const APP_VERSION = '1.14.2';
 const AYLAR = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 const CURS = [['TRY','TL'],['EUR','Euro'],['USD','Dolar']];
 const CURS_A = [...CURS, ['GAU','Gram altın']];
@@ -149,7 +149,7 @@ function defaults(){
       members:['Ben','Eşim'],
       expenseCats:['Market','Faturalar','Kira/Aidat','Ulaşım/Araç','Eğitim','Sağlık','Giyim','Yeme-İçme','Eğlence','Tatil','Kredi/Borç ödemesi','Diğer'],
       incomeCats:['Maaş','Ticari gelir','Kira geliri','Temettü','Faiz','Diğer'],
-      rates:{EUR:0,USD:0,GAU:0,GBP:0}, avKey:'', dismissed:[], ratesDate:'', ratesSourceDate:'', autoRates:true, lastBackup:''
+      rates:{EUR:0,USD:0,GAU:0,GBP:0}, avKey:'', dismissed:[], pushedLists:[], ratesDate:'', ratesSourceDate:'', autoRates:true, lastBackup:''
     },
     transactions:[], budgets:{}, assets:[], goals:[], bes:[], policies:[], stocks:[], insurances:[], dues:[], plans:[], decisions:[],
     retirement:{age:48,retireAge:58,lifeTo:90,monthlyNeed:5000,current:0,monthly:0,realReturn:3.5,wr:3.5,lump:0}
@@ -1146,6 +1146,18 @@ function addStock(ev){
   save(); render();
   if(!x.price) fetchPrices(true,[x.id]);
 }
+// Claude'un GitHub'a koyduğu izleme listeleri (prices/izleme.json) bir kez, kendiliğinden eklenir
+async function pullWatchlists(){
+  let d; try { d=await getJSON('prices/izleme.json?t='+Date.now()); } catch(e){ return; }
+  const done=S.settings.pushedLists||(S.settings.pushedLists=[]); let add=[];
+  for(const L of (d.lists||[])){ if(!L.id || done.includes(L.id)) continue;
+    for(const y of (L.stocks||[])){ const sym=String(y.symbol||'').trim().toUpperCase(); if(!sym || S.stocks.some(x=>x.symbol===sym)) continue;
+      const x={id:uid(), symbol:sym, name:y.name||'', currency:y.currency||'USD', shares:0, cost:0, price:0, div:num(y.div), divMonths:'', target:num(y.target), note:y.note||'', priceDate:'', changePct:null};
+      S.stocks.push(x); add.push(x); }
+    done.push(L.id); }
+  save();
+  if(add.length){ priceMsg=`➕ İzleme listesine eklendi: ${add.map(x=>x.symbol).join(', ')}`; updateStatus(); if(!formDirty()) render(); fetchPrices(false, add.map(x=>x.id)); }
+}
 async function importStocks(inp){
   const f=inp.files[0]; inp.value=''; if(!f) return;
   let d; try { d=JSON.parse(await f.text()); } catch(e){ alert('Dosya okunamadı.'); return; }
@@ -2113,6 +2125,7 @@ function boot(){
   processRecurring(); render();
   if(booted) return; booted=true;
   if(S.settings.autoRates && S.settings.ratesDate!==today()) fetchRates(false);
+  setTimeout(pullWatchlists,800);
   if(S.stocks.some(x=>x.priceDate!==today())) setTimeout(()=>fetchPrices(false),1500);
   if(S.bes.some(b=>(b.funds||[]).length) && S.settings.fundsDate!==today()) setTimeout(()=>fetchFundPrices(false),800);
 }
