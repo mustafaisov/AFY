@@ -1,0 +1,38 @@
+name: BIST hisse fiyatları
+
+on:
+  schedule:
+    - cron: '33 7,10,13 * * 1-5'   # 10:33, 13:33, 16:33 (TR)
+    - cron: '23 15 * * 1-5'        # 18:23 (TR, kapanış sonrası)
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/bist_fiyatlari.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bist-fiyatlari
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install yfinance
+      - run: python scripts/bist_fiyatlari.py
+      - name: Değişiklik varsa kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prices/bist.json
+          if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
+          git commit -m "BIST hisse fiyatları güncellendi"
+          git pull --rebase
+          git push
