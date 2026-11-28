@@ -95,7 +95,7 @@ ol{margin:6px 0 0;padding-left:20px;line-height:1.8}
 'use strict';
 // ---------- Yardımcılar ----------
 const KEY = 'aileFinans_v1';
-const APP_VERSION = '1.13.0';
+const APP_VERSION = '1.14.0';
 const AYLAR = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 const CURS = [['TRY','TL'],['EUR','Euro'],['USD','Dolar']];
 const CURS_A = [...CURS, ['GAU','Gram altın']];
@@ -1061,11 +1061,11 @@ function avgSaving(){ let tot=0,n=0; lastMonths(4).slice(0,3).forEach(m=>{ const
 function vHisse(){
   const e=editStock?S.stocks.find(x=>x.id===editStock):null, eur=rate('EUR');
   let h=`<h2>📈 Hisse Senetleri</h2>`+ratesWarn();
-  if(!S.settings.avKey) h+=`<div class="warn">Fiyatların internetten otomatik gelmesi için ücretsiz bir Alpha Vantage anahtarı gerekiyor. <a href="#" onclick="show('ayar');return false">Ayarlar'dan ekle →</a> Anahtar olmadan da fiyatları elle girebilirsin.</div>`;
+  if(!S.settings.avKey) h+=`<div class="warn">Borsa İstanbul hisselerinin fiyatları anahtarsız, otomatik gelir. Yabancı hisselerin fiyatları için ücretsiz bir Alpha Vantage anahtarı gerekiyor. <a href="#" onclick="show('ayar');return false">Ayarlar'dan ekle →</a> Anahtar olmadan da fiyatları elle girebilirsin.</div>`;
   h+=`<div class="card"><h3>${e?'Hisseyi düzenle':'Hisse ekle'}</h3>
-    ${S.settings.avKey&&!e?`<div class="row" style="margin-bottom:10px"><label style="flex:1;min-width:220px">🔎 Sembol ara (şirket adı ya da sembol)<input id="srchQ" placeholder="ör. Unilever, Coca-Cola, Allianz" onkeydown="if(event.key==='Enter'){event.preventDefault();searchSymbol()}"></label><button type="button" class="btn sec" onclick="searchSymbol()">Ara</button></div><div id="srchRes"></div>`:''}
+    ${!e?`<div class="row" style="margin-bottom:10px"><label style="flex:1;min-width:220px">🔎 Sembol ara (şirket adı ya da sembol)<input id="srchQ" placeholder="ör. ASELS, Pegasus, Coca-Cola, Unilever" onkeydown="if(event.key==='Enter'){event.preventDefault();searchSymbol()}"></label><button type="button" class="btn sec" onclick="searchSymbol()">Ara</button></div><div id="srchRes"></div>`:''}
     <form class="row" onsubmit="addStock(event)">
-      <label>Sembol<input name="symbol" required value="${esc(e?e.symbol:'')}" placeholder="ör. KO, ULVR.LON, ALV.DEX" style="width:150px"></label>
+      <label>Sembol<input name="symbol" required value="${esc(e?e.symbol:'')}" placeholder="ör. ASELS, KO, ULVR.LON" style="width:150px"></label>
       <label>Şirket adı<input name="name" value="${esc(e?e.name:'')}"></label>
       <label>Para birimi<select name="currency">${optsKV(SCURS,e?e.currency:'USD')}</select></label>
       <label>Adet (0 = izleme listesi)<input type="number" name="shares" step="any" min="0" value="${e?e.shares:''}" placeholder="0" style="width:120px"></label>
@@ -1144,18 +1144,38 @@ function addStock(ev){
   if(x.shares>0 && !x.cost){ alert('Elindeki hisse için ortalama maliyeti gir (izleme listesi için adet 0 bırak).'); return; }
   if(old){ S.stocks[S.stocks.indexOf(old)]=x; editStock=null; } else S.stocks.push(x);
   save(); render();
-  if(S.settings.avKey && !x.price) fetchPrices(true,[x.id]);
+  if(!x.price) fetchPrices(true,[x.id]);
 }
 function editStockFn(id){ editStock=id; render(); window.scrollTo(0,0); }
 function delStock(id){ if(!confirm('Bu hisse silinsin mi?')) return; S.stocks=S.stocks.filter(x=>x.id!==id); save(); render(); }
 function avErr(d){ const m=d && (d.Note||d.Information||d['Error Message']); return m?String(m):''; }
+// ---- Borsa İstanbul: GitHub Actions'ın her iş günü güncellediği prices/bist.json (anahtar gerekmez) ----
+const BIST_URL='prices/bist.json'; let BIST=null;
+async function loadBist(force){
+  if(BIST && !force) return BIST;
+  try { BIST=await getJSON(BIST_URL+'?t='+Date.now()); } catch(e){ BIST=BIST||null; }
+  return BIST;
+}
+function bistKey(sym){ return String(sym||'').toUpperCase().replace(/\.(IS|IST|E)$/,''); }
+function bistOf(x){ const b=BIST&&BIST.stocks; return b && (x.currency==='TRY' || /\.(IS|IST|E)$/i.test(x.symbol)) ? b[bistKey(x.symbol)] : null; }
+function applyBist(list){
+  let n=0; const d=BIST&&BIST.updated?BIST.updated.slice(0,10):today();
+  for(const x of list){ const q=bistOf(x); if(q && q.p>0){ x.price=q.p; x.changePct=q.c; x.priceDate=d; n++; } }
+  if(n) save(); return n;
+}
 async function fetchPrices(manual,ids){
-  const key=S.settings.avKey;
-  if(!key){ if(manual) alert("Önce Ayarlar & Yedek sekmesinden ücretsiz Alpha Vantage anahtarını gir."); return; }
   if(priceBusy){ if(manual) alert('Fiyatlar şu an güncelleniyor, lütfen bekle.'); return; }
-  const list=S.stocks.filter(x=>x.symbol && (ids ? ids.includes(x.id) : (manual || x.priceDate!==today())));
-  if(!list.length){ if(manual) alert('Güncellenecek hisse yok.'); return; }
-  priceBusy=true; let ok=0, fail=[], limit=false;
+  const all=S.stocks.filter(x=>x.symbol && (ids ? ids.includes(x.id) : true));
+  let bistN=0;
+  if(all.some(x=>x.currency==='TRY' || /\.(IS|IST|E)$/i.test(x.symbol))){ await loadBist(manual); bistN=applyBist(all); }
+  const key=S.settings.avKey;
+  const list=all.filter(x=>!bistOf(x) && (ids || manual || x.priceDate!==today()));
+  if(!key || !list.length){
+    priceMsg = bistN ? `📈 ${bistN} Borsa İstanbul hissesi güncellendi (${BIST.updated})`+(list.length&&!key?` · ${list.length} yabancı hisse için Alpha Vantage anahtarı gerekiyor`:'') : (list.length&&!key&&manual?'Yabancı hisse fiyatları için önce Ayarlar & Yedek sekmesinden ücretsiz Alpha Vantage anahtarını gir.':priceMsg);
+    if(manual && !bistN && !list.length) alert('Güncellenecek hisse yok.');
+    updateStatus(); if(manual || !formDirty()) render(); return;
+  }
+  priceBusy=true; let ok=bistN, fail=[], limit=false;
   const setMsg=t=>{ priceMsg=t; const el=document.getElementById('priceMsg'); if(el) el.textContent=t; updateStatus(); };
   for(let i=0;i<list.length;i++){
     const x=list[i]; setMsg(`⏳ Hisse fiyatları alınıyor: ${i+1}/${list.length} (${x.symbol})`+(list.length>1?' · ücretsiz plan dakikada 5 sorguya izin verdiği için yavaş ilerler':''));
@@ -1175,18 +1195,28 @@ async function fetchPrices(manual,ids){
 async function searchSymbol(){
   const q=(document.getElementById('srchQ')||{}).value||''; const box=document.getElementById('srchRes'); if(!q.trim()||!box) return;
   box.innerHTML='<p class="note">⏳ Aranıyor…</p>';
-  try {
-    const d=await getJSON(AV_URL+'function=SYMBOL_SEARCH&keywords='+encodeURIComponent(q.trim())+'&apikey='+encodeURIComponent(S.settings.avKey));
-    const m=(d.bestMatches||[]).filter(x=>/Equity|ETF/i.test(x['3. type']||''));
-    if(!m.length){ box.innerHTML=`<p class="note">Sonuç bulunamadı. ${esc(avErr(d))}</p>`; return; }
-    window._srch=m;
-    box.innerHTML='<div class="srch">'+m.map((x,i)=>`<div onclick="pickSymbol(${i})"><b>${esc(x['1. symbol'])}</b> — ${esc(x['2. name'])} <span class="note">· ${esc(x['4. region'])} · ${esc(x['8. currency'])} · ${esc(x['3. type'])}</span></div>`).join('')+'</div>';
-  } catch(e){ box.innerHTML='<p class="note">Arama yapılamadı (internet bağlantısı?).</p>'; }
+  const up=t=>String(t||'').toLocaleUpperCase('tr-TR'), Q=up(q.trim()), res=[];
+  const B=await loadBist();
+  if(B && B.stocks){
+    const hits=Object.entries(B.stocks).map(([k,v])=>({k,v,sc: k===Q?0 : k.startsWith(Q)?1 : up(v.n).includes(Q)?2 : -1})).filter(h=>h.sc>=0).sort((a,b)=>a.sc-b.sc||a.k.localeCompare(b.k)).slice(0,8);
+    hits.forEach(h=>res.push({sym:h.k, name:h.v.n, cur:'TRY', where:'Borsa İstanbul', type:h.v.t==='fund'?'Fon':'Hisse', price:h.v.p}));
+  }
+  if(S.settings.avKey){
+    try {
+      const d=await getJSON(AV_URL+'function=SYMBOL_SEARCH&keywords='+encodeURIComponent(q.trim())+'&apikey='+encodeURIComponent(S.settings.avKey));
+      (d.bestMatches||[]).filter(x=>/Equity|ETF/i.test(x['3. type']||'') && !/\.(IST|IS)$/.test(x['1. symbol'])).forEach(x=>{
+        const c=String(x['8. currency']||'').toUpperCase();
+        res.push({sym:x['1. symbol'], name:x['2. name'], cur: c==='GBX'||c==='GBP'&&/\.LON$/.test(x['1. symbol'])?'GBX' : ['USD','EUR','GBP','TRY'].includes(c)?c:'USD', where:x['4. region'], type:x['3. type']}); });
+    } catch(e){}
+  }
+  if(!res.length){ box.innerHTML=`<p class="note">Sonuç bulunamadı.${S.settings.avKey?'':' Yabancı hisseleri aramak için Ayarlar\'dan ücretsiz Alpha Vantage anahtarı ekle; sembolü elle de yazabilirsin.'}</p>`; return; }
+  window._srch=res;
+  box.innerHTML='<div class="srch">'+res.map((x,i)=>`<div onclick="pickSymbol(${i})"><b>${esc(x.sym)}</b> — ${esc(x.name)} <span class="note">· ${esc(x.where)} · ${esc(x.cur)} · ${esc(x.type)}${x.price?' · '+money2(x.price,'TRY'):''}</span></div>`).join('')+'</div>';
 }
 function pickSymbol(i){
   const x=(window._srch||[])[i], f=document.querySelector('main form'); if(!x||!f) return;
-  f.symbol.value=x['1. symbol']; f.name.value=x['2. name'];
-  const c=String(x['8. currency']||'').toUpperCase(); f.currency.value = c==='GBX'||c==='GBP'&&/\.LON$/.test(x['1. symbol'])?'GBX' : ['USD','EUR','GBP','TRY'].includes(c)?c:'USD';
+  f.symbol.value=x.sym; f.name.value=x.name; f.currency.value=x.cur;
+  if(x.price && !num(f.price.value)) f.price.value=x.price;
   document.getElementById('srchRes').innerHTML=''; f.shares.focus();
 }
 
@@ -2070,7 +2100,7 @@ function boot(){
   processRecurring(); render();
   if(booted) return; booted=true;
   if(S.settings.autoRates && S.settings.ratesDate!==today()) fetchRates(false);
-  if(S.settings.avKey && S.stocks.some(x=>x.priceDate!==today())) setTimeout(()=>fetchPrices(false),1500);
+  if(S.stocks.some(x=>x.priceDate!==today())) setTimeout(()=>fetchPrices(false),1500);
   if(S.bes.some(b=>(b.funds||[]).length) && S.settings.fundsDate!==today()) setTimeout(()=>fetchFundPrices(false),800);
 }
 if(encStored) showLock(); else boot();
