@@ -95,7 +95,7 @@ ol{margin:6px 0 0;padding-left:20px;line-height:1.8}
 'use strict';
 // ---------- Yardımcılar ----------
 const KEY = 'aileFinans_v1';
-const APP_VERSION = '1.14.0';
+const APP_VERSION = '1.14.1';
 const AYLAR = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 const CURS = [['TRY','TL'],['EUR','Euro'],['USD','Dolar']];
 const CURS_A = [...CURS, ['GAU','Gram altın']];
@@ -1079,7 +1079,7 @@ function vHisse(){
       ${e?'<button type="button" class="btn sec" onclick="editStock=null;render()">Vazgeç</button>':''}
     </form>
     <p class="note"><b>Sembol:</b> ABD hisseleri olduğu gibi (KO, JNJ). Diğer borsalarda sonuna borsa eki gelir: Londra <b>.LON</b>, Almanya <b>.DEX</b>, Kanada <b>.TRT</b>. Emin değilsen yukarıdaki aramayı kullan. Londra fiyatları genelde <b>peni (GBX)</b> olarak gelir; 100 peni = 1 £. Tüm tutarlar hissenin kendi para biriminde, temettüler vergi öncesi (brüt).</p></div>`;
-  h+=`<div class="row" style="margin-bottom:16px"><button class="btn" onclick="fetchPrices(true)" ${priceBusy?'disabled':''}>🌐 Fiyatları güncelle</button><span class="note" id="priceMsg">${esc(priceMsg)}</span></div>`;
+  h+=`<div class="row" style="margin-bottom:16px"><button class="btn" onclick="fetchPrices(true)" ${priceBusy?'disabled':''}>🌐 Fiyatları güncelle</button><label class="btn sec" style="flex-direction:row;cursor:pointer">📄 Claude'un hazırladığı listeyi içe aktar<input type="file" accept=".json,application/json" style="display:none" onchange="importStocks(this)"></label><span class="note" id="priceMsg">${esc(priceMsg)}</span></div>`;
   const own=S.stocks.filter(x=>num(x.shares)>0), watch=S.stocks.filter(x=>!(num(x.shares)>0));
   if(own.length){
     let v=0,c=0,d=0; own.forEach(x=>{ const k=stockCalc(x); v+=k.valTRY; c+=k.costTRY; d+=k.divTRY; });
@@ -1145,6 +1145,19 @@ function addStock(ev){
   if(old){ S.stocks[S.stocks.indexOf(old)]=x; editStock=null; } else S.stocks.push(x);
   save(); render();
   if(!x.price) fetchPrices(true,[x.id]);
+}
+async function importStocks(inp){
+  const f=inp.files[0]; inp.value=''; if(!f) return;
+  let d; try { d=JSON.parse(await f.text()); } catch(e){ alert('Dosya okunamadı.'); return; }
+  if(!d || d.type!=='aile-finans-hisse' || !Array.isArray(d.stocks)){ alert('Bu dosya hisse listesi değil.'); return; }
+  const add=[], skip=[];
+  for(const y of d.stocks){ const sym=String(y.symbol||'').trim().toUpperCase(); if(!sym) continue;
+    if(S.stocks.some(x=>x.symbol===sym)){ skip.push(sym); continue; }
+    const x={id:uid(), symbol:sym, name:y.name||'', currency:y.currency||'USD', shares:0, cost:0, price:num(y.price), div:num(y.div), divMonths:'', target:num(y.target), note:y.note||'', priceDate:'', changePct:null};
+    S.stocks.push(x); add.push(x); }
+  save(); render();
+  alert(`${add.length} hisse izleme listesine eklendi${skip.length?`; zaten listede olanlar atlandı: ${skip.join(', ')}`:''}.`);
+  if(add.length) fetchPrices(true, add.map(x=>x.id));
 }
 function editStockFn(id){ editStock=id; render(); window.scrollTo(0,0); }
 function delStock(id){ if(!confirm('Bu hisse silinsin mi?')) return; S.stocks=S.stocks.filter(x=>x.id!==id); save(); render(); }
