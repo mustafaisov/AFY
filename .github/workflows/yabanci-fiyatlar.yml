@@ -1,0 +1,45 @@
+name: Yabancı hisse fiyatları ve temel veriler
+
+on:
+  schedule:
+    - cron: '47 21 * * 1-5'   # ABD kapanışından sonra (00:47 TR)
+    - cron: '17 16 * * 1-5'   # Avrupa kapanışından sonra (19:17 TR)
+    - cron: '37 4 * * 6'      # Cumartesi: temel veriler
+  workflow_dispatch:
+  push:
+    paths:
+      - 'prices/izleme.json'
+      - 'prices/semboller.txt'
+      - 'scripts/yabanci_fiyatlari.py'
+      - 'scripts/temel_veri.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yabanci-fiyatlar
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install yfinance
+      - run: python scripts/yabanci_fiyatlari.py
+      - name: Temel veriler (cumartesi, elle çalıştırma veya liste değişince)
+        if: github.event_name != 'schedule' || github.event.schedule == '37 4 * * 6'
+        run: python scripts/temel_veri.py
+      - name: Değişiklik varsa kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prices/yabanci.json prices/temel.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
+          git commit -m "Yabancı hisse fiyatları / temel veriler güncellendi"
+          git pull --rebase
+          git push
