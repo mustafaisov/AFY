@@ -35,6 +35,15 @@ def main():
                 res[s] = {"p": round(p, 4), "c": round((p / prev - 1) * 100, 2) if prev else 0, "d": str(c.index[-1].date())}
         except Exception:
             pass
+    for s in syms:   # toplu indirmede eksik kalanları tek tek dene
+        if s in res and res[s].get("d") and s in df.columns.get_level_values(0) and len(df[s]["Close"].dropna()): continue
+        try:
+            c = yf.Ticker(s).history(period="7d")["Close"].dropna()
+            if len(c):
+                p = float(c.iloc[-1]); prev = float(c.iloc[-2]) if len(c) > 1 else p
+                res[s] = {"p": round(p, 4), "c": round((p / prev - 1) * 100, 2) if prev else 0, "d": str(c.index[-1].date())}
+        except Exception:
+            pass
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=3)))
     OUT.write_text(json.dumps({"updated": now.strftime("%Y-%m-%d %H:%M"), "stocks": dict(sorted(res.items()))}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(len(res), "yabancı hisse yazıldı")
