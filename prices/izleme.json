@@ -325,7 +325,7 @@
     },
     {
      "symbol": "SAHOL",
-     "name": "Haci Ömer Sabanci Holdi̇ng A.Ş.",
+     "name": "HACI ÖMER SABANCI HOLDİNG A.Ş.",
      "currency": "TRY",
      "fair": 124.8,
      "mos": 30,
@@ -333,7 +333,7 @@
     },
     {
      "symbol": "BIMAS",
-     "name": "Bi̇m Bi̇rleşi̇k Mağazalar A.Ş.",
+     "name": "BİM BİRLEŞİK MAĞAZALAR A.Ş.",
      "currency": "TRY",
      "fair": 386.6,
      "mos": 30,
@@ -341,7 +341,7 @@
     },
     {
      "symbol": "MGROS",
-     "name": "Mi̇gros Ti̇caret A.Ş.",
+     "name": "MİGROS TİCARET A.Ş.",
      "currency": "TRY",
      "fair": 606.1,
      "mos": 30,
@@ -349,7 +349,7 @@
     },
     {
      "symbol": "KRDMD",
-     "name": "Kardemi̇r Karabük Demi̇r Çeli̇k Sanayi̇ Ve Ti̇caret A.Ş.",
+     "name": "KARDEMİR KARABÜK DEMİR ÇELİK SANAYİ VE TİCARET A.Ş.",
      "currency": "TRY",
      "fair": 36.25,
      "mos": 40,
@@ -357,7 +357,7 @@
     },
     {
      "symbol": "TCELL",
-     "name": "Turkcell İleti̇şi̇m Hi̇zmetleri̇ A.Ş.",
+     "name": "TURKCELL İLETİŞİM HİZMETLERİ A.Ş.",
      "currency": "TRY",
      "fair": 132.6,
      "mos": 30,
@@ -365,7 +365,7 @@
     },
     {
      "symbol": "EKGYO",
-     "name": "Emlak Konut Gayri̇menkul Yatirim Ortakliği A.Ş.",
+     "name": "EMLAK KONUT GAYRİMENKUL YATIRIM ORTAKLIĞI A.Ş.",
      "currency": "TRY",
      "fair": 19.76,
      "mos": 40,
@@ -373,7 +373,7 @@
     },
     {
      "symbol": "THYAO",
-     "name": "Türk Hava Yollari A.O.",
+     "name": "TÜRK HAVA YOLLARI A.O.",
      "currency": "TRY",
      "fair": 388.3,
      "mos": 30,
@@ -381,7 +381,7 @@
     },
     {
      "symbol": "FROTO",
-     "name": "Ford Otomoti̇v Sanayi̇ A.Ş.",
+     "name": "FORD OTOMOTİV SANAYİ A.Ş.",
      "currency": "TRY",
      "fair": 110.7,
      "mos": 30,
@@ -389,7 +389,7 @@
     },
     {
      "symbol": "TUPRS",
-     "name": "Tüpraş-Türki̇ye Petrol Rafi̇neri̇leri̇ A.Ş.",
+     "name": "TÜPRAŞ-TÜRKİYE PETROL RAFİNERİLERİ A.Ş.",
      "currency": "TRY",
      "fair": 322.3,
      "mos": 30,
@@ -397,7 +397,7 @@
     },
     {
      "symbol": "PGSUS",
-     "name": "Pegasus Hava Taşimaciliği A.Ş.",
+     "name": "PEGASUS HAVA TAŞIMACILIĞI A.Ş.",
      "currency": "TRY",
      "fair": 197.4,
      "mos": 30,
@@ -405,7 +405,7 @@
     },
     {
      "symbol": "ASELS",
-     "name": "Aselsan Elektroni̇k Sanayi̇ Ve Ti̇caret A.Ş.",
+     "name": "ASELSAN ELEKTRONİK SANAYİ VE TİCARET A.Ş.",
      "currency": "TRY",
      "fair": 208.7,
      "mos": 30,
@@ -413,11 +413,565 @@
     },
     {
      "symbol": "ASTOR",
-     "name": "Astor Enerji̇ A.Ş.",
+     "name": "ASTOR ENERJİ A.Ş.",
      "currency": "TRY",
      "fair": 172.1,
      "mos": 30,
      "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 17.21 × 10 F/K = 172.1 ve analist hedefi 371.8 (5 analist) × 0,85 = 316.1. TL ve enflasyon riski nedeniyle marj %30."
+    }
+   ]
+  },
+  {
+   "id": "2026-11-29-siralama-ve-yeni",
+   "date": "2026-11-29",
+   "title": "Sıralama + Rio Tinto, Glencore, Fresnillo, ASML, COPX + kripto",
+   "stocks": [
+    {
+     "symbol": "TSM",
+     "name": "Taiwan Semiconductor Manufactur",
+     "currency": "USD",
+     "fair": 515.1,
+     "mos": 25,
+     "fairNote": "yarı iletken. Düşük olan alındı: gelecek yıl HBK 23.42 × 22 F/K = 515.1 ve analist hedefi 586.7 (20 analist) × 0,9 = 528.0.",
+     "rank": 1,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %31 iskontolu, temettü verimi ~%1.1."
+    },
+    {
+     "symbol": "FROTO",
+     "name": "FORD OTOMOTİV SANAYİ A.Ş.",
+     "currency": "TRY",
+     "fair": 110.7,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 14.07 × 10 F/K = 140.7 ve analist hedefi 130.3 (13 analist) × 0,85 = 110.7. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 2,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %38 iskontolu, temettü verimi ~%9.8."
+    },
+    {
+     "symbol": "NVDA",
+     "name": "NVIDIA Corporation",
+     "currency": "USD",
+     "fair": 218.2,
+     "mos": 30,
+     "fairNote": "yarı iletken, döngüsel. Düşük olan alındı: gelecek yıl HBK 16.61 × 22 F/K = 365.3 ve analist hedefi 242.4 (59 analist) × 0,9 = 218.2.",
+     "rank": 3,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %31 iskontolu."
+    },
+    {
+     "symbol": "ASML.AS",
+     "yahoo": "ASML.AS",
+     "name": "ASML Holding",
+     "currency": "EUR",
+     "fair": 1708,
+     "mos": 25,
+     "fairNote": "çip üretim ekipmanında tekel, kaliteli büyüme. Düşük olan alındı: gelecek yıl HBK 56,9 € × 30 F/K = 1708 € ve analist hedefi 2096 € (33 analist) × 0,9 = 1886 €.",
+     "rank": 4,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %30 iskontolu."
+    },
+    {
+     "symbol": "SAHOL",
+     "name": "HACI ÖMER SABANCI HOLDİNG A.Ş.",
+     "currency": "TRY",
+     "fair": 124.8,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 12.48 × 10 F/K = 124.8 ve analist hedefi 160.4 (7 analist) × 0,85 = 136.4. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 5,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %39 iskontolu, temettü verimi ~%1.9."
+    },
+    {
+     "symbol": "TCELL",
+     "name": "TURKCELL İLETİŞİM HİZMETLERİ A.Ş.",
+     "currency": "TRY",
+     "fair": 132.6,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 15.66 × 10 F/K = 156.6 ve analist hedefi 155.9 (9 analist) × 0,85 = 132.6. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 6,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %33 iskontolu, temettü verimi ~%4.5."
+    },
+    {
+     "symbol": "MGROS",
+     "name": "MİGROS TİCARET A.Ş.",
+     "currency": "TRY",
+     "fair": 606.1,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 60.61 × 10 F/K = 606.1 ve analist hedefi 906.2 (13 analist) × 0,85 = 770.2. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 7,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %32 iskontolu, temettü verimi ~%2.7."
+    },
+    {
+     "symbol": "FRES.L",
+     "yahoo": "FRES.L",
+     "name": "Fresnillo",
+     "currency": "GBX",
+     "fair": 2904,
+     "mos": 30,
+     "fairNote": "gümüş/altın madeni, döngüsel. Düşük olan alındı: gelecek yıl HBK 2,88 $ (≈219p) × 14 F/K = 3060p ve analist hedefi 3227p (14 analist) × 0,9 = 2904p.",
+     "rank": 8,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %21 iskontolu, temettü verimi ~%4.9."
+    },
+    {
+     "symbol": "GLEN.L",
+     "yahoo": "GLEN.L",
+     "name": "Glencore",
+     "currency": "GBX",
+     "fair": 582,
+     "mos": 30,
+     "fairNote": "madencilik/emtia ticareti, döngüsel. Düşük olan alındı: gelecek yıl HBK 0,64 $ (≈48,5p) × 12 F/K = 582p ve analist hedefi 681p (20 analist) × 0,9 = 613p.",
+     "rank": 9,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %20 iskontolu, temettü verimi ~%2.7."
+    },
+    {
+     "symbol": "PAAS",
+     "name": "Pan American Silver Corp.",
+     "currency": "USD",
+     "fair": 46.59,
+     "mos": 30,
+     "fairNote": "gümüş, döngüsel. Düşük olan alındı: gelecek yıl HBK 3.882 × 12 F/K = 46.59 ve analist hedefi 55.46 (7 analist) × 0,9 = 49.91.",
+     "rank": 10,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %25 iskontolu, temettü verimi ~%2.1."
+    },
+    {
+     "symbol": "XYL",
+     "name": "Xylem Inc.",
+     "currency": "USD",
+     "fair": 112.0,
+     "mos": 20,
+     "fairNote": "su teknolojisi. Düşük olan alındı: gelecek yıl HBK 5.806 × 24 F/K = 139.4 ve analist hedefi 124.5 (16 analist) × 0,9 = 112.0.",
+     "rank": 11,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %14 iskontolu, temettü verimi ~%1.8."
+    },
+    {
+     "symbol": "CCJ",
+     "name": "Cameco Corporation",
+     "currency": "USD",
+     "fair": 82.26,
+     "mos": 30,
+     "fairNote": "uranyum, büyüme. Düşük olan alındı: gelecek yıl HBK 2.35 × 35 F/K = 82.26 ve analist hedefi 113.7 (9 analist) × 0,9 = 102.4.",
+     "rank": 12,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %22 iskontolu."
+    },
+    {
+     "symbol": "CHRT.L",
+     "name": "Cohort",
+     "currency": "GBX",
+     "yahoo": "CHRT.L",
+     "fair": 1517.0,
+     "mos": 30,
+     "fairNote": "savunma. Düşük olan alındı: gelecek yıl HBK 76.45 (peni) × 22 F/K = 1682.0 ve analist hedefi 1686.0 (9 analist) × 0,9 = 1517.0.",
+     "rank": 13,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %14 iskontolu, temettü verimi ~%1.4."
+    },
+    {
+     "symbol": "RIO.L",
+     "yahoo": "RIO.L",
+     "name": "Rio Tinto",
+     "currency": "GBX",
+     "fair": 6857,
+     "mos": 30,
+     "fairNote": "madencilik, döngüsel. Düşük olan alındı: gelecek yıl HBK 7,96 $ (≈603p) × 12 F/K = 7238p ve analist hedefi 7619p (20 analist) × 0,9 = 6857p.",
+     "rank": 14,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %15 iskontolu, temettü verimi ~%6.0."
+    },
+    {
+     "symbol": "FCX",
+     "name": "Freeport-McMoRan, Inc.",
+     "currency": "USD",
+     "fair": 62.83,
+     "mos": 30,
+     "fairNote": "bakır, döngüsel. Düşük olan alındı: gelecek yıl HBK 4.189 × 15 F/K = 62.83 ve analist hedefi 78.22 (22 analist) × 0,9 = 70.4.",
+     "rank": 15,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %19 iskontolu, temettü verimi ~%1.2."
+    },
+    {
+     "symbol": "PGSUS",
+     "name": "PEGASUS HAVA TAŞIMACILIĞI A.Ş.",
+     "currency": "TRY",
+     "fair": 197.4,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 26.79 × 10 F/K = 267.9 ve analist hedefi 232.2 (10 analist) × 0,85 = 197.4. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 16,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %23 iskontolu."
+    },
+    {
+     "symbol": "CENER.AT",
+     "name": "Cenergy Holdings",
+     "currency": "EUR",
+     "yahoo": "CENER.AT",
+     "fair": 23.98,
+     "mos": 30,
+     "fairNote": "kablo/enerji altyapısı. Gelecek yıl HBK 1.332 (son 12 ay ×1,2 büyüme varsayımı) × 18 F/K = 23.98; analist hedefi yok.",
+     "rank": 17,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %11 iskontolu, temettü verimi ~%1.2."
+    },
+    {
+     "symbol": "MDT",
+     "name": "Medtronic plc.",
+     "currency": "USD",
+     "fair": 96.96,
+     "mos": 20,
+     "fairNote": "medikal, defansif. Düşük olan alındı: gelecek yıl HBK 6.306 × 16 F/K = 100.9 ve analist hedefi 107.7 (26 analist) × 0,9 = 96.96.",
+     "rank": 18,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %2 iskontolu, temettü verimi ~%3.0."
+    },
+    {
+     "symbol": "THYAO",
+     "name": "TÜRK HAVA YOLLARI A.O.",
+     "currency": "TRY",
+     "fair": 388.3,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 69.74 × 10 F/K = 697.4 ve analist hedefi 456.8 (14 analist) × 0,85 = 388.3. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 19,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %19 iskontolu."
+    },
+    {
+     "symbol": "SAN.PA",
+     "name": "Sanofi",
+     "currency": "EUR",
+     "yahoo": "SAN.PA",
+     "fair": 93.01,
+     "mos": 20,
+     "fairNote": "ilaç. Düşük olan alındı: gelecek yıl HBK 9.475 × 13 F/K = 123.2 ve analist hedefi 103.3 (21 analist) × 0,9 = 93.01.",
+     "rank": 20,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %5 pahalı, temettü verimi ~%4.2."
+    },
+    {
+     "symbol": "UEC",
+     "name": "Uranium Energy Corp.",
+     "currency": "USD",
+     "fair": 10.96,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 15.66 (11 analist) × 0.7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 21,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %45 iskontolu."
+    },
+    {
+     "symbol": "SATL",
+     "name": "Satellogic Inc.",
+     "currency": "USD",
+     "fair": 6.16,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 8.8 (5 analist) × 0.7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 22,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %57 iskontolu."
+    },
+    {
+     "symbol": "SHEL.L",
+     "name": "Shell",
+     "currency": "GBX",
+     "yahoo": "SHEL.L",
+     "fair": 3821.0,
+     "mos": 30,
+     "fairNote": "enerji, döngüsel. Düşük olan alındı: gelecek yıl HBK 449.2 (dolar kârı peniye çevrildi) × 10 F/K = 4492.0 ve analist hedefi 4245.0 (16 analist) × 0,9 = 3821.0.",
+     "rank": 23,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %5 iskontolu, temettü verimi ~%3.3."
+    },
+    {
+     "symbol": "ISRG",
+     "name": "Intuitive Surgical, Inc.",
+     "currency": "USD",
+     "fair": 438.9,
+     "mos": 25,
+     "fairNote": "cerrahi robot, yüksek büyüme. Düşük olan alındı: gelecek yıl HBK 12.47 × 38 F/K = 473.8 ve analist hedefi 487.7 (31 analist) × 0,9 = 438.9.",
+     "rank": 24,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %2 iskontolu."
+    },
+    {
+     "symbol": "COPX",
+     "name": "Global X Copper Miners ETF",
+     "currency": "USD",
+     "fair": 0,
+     "mos": 0,
+     "fairNote": "",
+     "note": "Bakır madencileri fonu (ETF); tek şirket olmadığı için adil değer hesaplanmadı. Tek tek hisse seçmeden bakır temasına yayılmış yatırım sağlar.",
+     "rank": 25,
+     "rankNote": "ETF (çeşitlendirilmiş bakır), temettü verimi ~%2.7."
+    },
+    {
+     "symbol": "PG",
+     "name": "Procter & Gamble Company (The)",
+     "currency": "USD",
+     "fair": 155.9,
+     "mos": 20,
+     "fairNote": "tüketim, defansif. Düşük olan alındı: gelecek yıl HBK 7.426 × 21 F/K = 155.9 ve analist hedefi 176.7 (23 analist) × 0,9 = 159.0.",
+     "rank": 26,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %11 pahalı, temettü verimi ~%2.5."
+    },
+    {
+     "symbol": "LMT",
+     "name": "Lockheed Martin Corporation",
+     "currency": "USD",
+     "fair": 566.0,
+     "mos": 20,
+     "fairNote": "savunma. Düşük olan alındı: gelecek yıl HBK 33.3 × 17 F/K = 566.0 ve analist hedefi 660.9 (22 analist) × 0,9 = 594.8.",
+     "rank": 27,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %7 pahalı, temettü verimi ~%2.4."
+    },
+    {
+     "symbol": "ASTOR",
+     "name": "ASTOR ENERJİ A.Ş.",
+     "currency": "TRY",
+     "fair": 172.1,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 17.21 × 10 F/K = 172.1 ve analist hedefi 371.8 (5 analist) × 0,85 = 316.1. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 28,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %7 iskontolu, temettü verimi ~%1.4."
+    },
+    {
+     "symbol": "RGTI",
+     "name": "Rigetti Computing, Inc.",
+     "currency": "USD",
+     "fair": 13.29,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 18.99 (13 analist) × 0.7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 29,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %36 iskontolu."
+    },
+    {
+     "symbol": "NEE",
+     "name": "NextEra Energy, Inc.",
+     "currency": "USD",
+     "fair": 74.28,
+     "mos": 20,
+     "fairNote": "kamu hizmeti. Düşük olan alındı: gelecek yıl HBK 4.37 × 17 F/K = 74.28 ve analist hedefi 94.31 (19 analist) × 0,9 = 84.88.",
+     "rank": 30,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %14 pahalı, temettü verimi ~%2.9."
+    },
+    {
+     "symbol": "ALV.DE",
+     "name": "Allianz",
+     "currency": "EUR",
+     "yahoo": "ALV.DE",
+     "fair": 404.2,
+     "mos": 20,
+     "fairNote": "sigorta. Düşük olan alındı: gelecek yıl HBK 33.68 × 12 F/K = 404.2 ve analist hedefi 457.0 (17 analist) × 0,9 = 411.3.",
+     "rank": 31,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %15 pahalı, temettü verimi ~%3.7."
+    },
+    {
+     "symbol": "RR.L",
+     "name": "Rolls-Royce Holdings",
+     "currency": "GBX",
+     "yahoo": "RR.L",
+     "fair": 1221.0,
+     "mos": 30,
+     "fairNote": "havacılık motoru. Düşük olan alındı: gelecek yıl HBK 50.87 (peni) × 24 F/K = 1221.0 ve analist hedefi 1717.0 (20 analist) × 0,9 = 1545.0.",
+     "rank": 32,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %7 pahalı."
+    },
+    {
+     "symbol": "BIMAS",
+     "name": "BİM BİRLEŞİK MAĞAZALAR A.Ş.",
+     "currency": "TRY",
+     "fair": 386.6,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 38.66 × 10 F/K = 386.6 ve analist hedefi 537.1 (13 analist) × 0,85 = 456.6. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 33,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %4 iskontolu, temettü verimi ~%1.9."
+    },
+    {
+     "symbol": "ASTS",
+     "name": "AST SpaceMobile, Inc.",
+     "currency": "USD",
+     "fair": 40.73,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 58.18 (12 analist) × 0.7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 34,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %34 iskontolu."
+    },
+    {
+     "symbol": "TUPRS",
+     "name": "TÜPRAŞ-TÜRKİYE PETROL RAFİNERİLERİ A.Ş.",
+     "currency": "TRY",
+     "fair": 322.3,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 40.02 × 10 F/K = 400.2 ve analist hedefi 379.2 (14 analist) × 0,85 = 322.3. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 35,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %2 pahalı, temettü verimi ~%4.1."
+    },
+    {
+     "symbol": "SCCO",
+     "name": "Southern Copper Corporation",
+     "currency": "USD",
+     "fair": 135.8,
+     "mos": 30,
+     "fairNote": "bakır, döngüsel. Düşük olan alındı: gelecek yıl HBK 7.545 × 18 F/K = 135.8 ve analist hedefi 175.8 (17 analist) × 0,9 = 158.2.",
+     "rank": 36,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %8 pahalı, temettü verimi ~%3.5."
+    },
+    {
+     "symbol": "EKGYO",
+     "name": "EMLAK KONUT GAYRİMENKUL YATIRIM ORTAKLIĞI A.Ş.",
+     "currency": "TRY",
+     "fair": 19.76,
+     "mos": 40,
+     "fairNote": "Kârlılık belirsiz; analist ortalama hedefi 32.93 (3 analist) × 0.6.",
+     "rank": 37,
+     "rankNote": "BIST, kârlılık zayıf, adil değere göre %16 iskontolu, temettü verimi ~%3.6."
+    },
+    {
+     "symbol": "ARM",
+     "name": "Arm Holdings plc",
+     "currency": "USD",
+     "fair": 154.7,
+     "mos": 30,
+     "fairNote": "çip tasarımı, yüksek büyüme. Düşük olan alındı: gelecek yıl HBK 3.095 × 50 F/K = 154.7 ve analist hedefi 268.2 (41 analist) × 0,9 = 241.3.",
+     "rank": 38,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %11 pahalı."
+    },
+    {
+     "symbol": "BEAM",
+     "name": "Beam Therapeutics Inc.",
+     "currency": "USD",
+     "fair": 34.89,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 49.85 (13 analist) × 0.7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 39,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %31 iskontolu."
+    },
+    {
+     "symbol": "MYCR.ST",
+     "name": "Mycronic",
+     "currency": "SEK",
+     "yahoo": "MYCR.ST",
+     "fair": 256.1,
+     "mos": 30,
+     "fairNote": "elektronik ekipman. Düşük olan alındı: gelecek yıl HBK 11.64 × 22 F/K = 256.1 ve analist hedefi 325.5 (4 analist) × 0,9 = 292.9.",
+     "rank": 40,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %14 pahalı, temettü verimi ~%1.1."
+    },
+    {
+     "symbol": "TECK",
+     "name": "Teck Resources Ltd",
+     "currency": "USD",
+     "fair": 49.6,
+     "mos": 30,
+     "fairNote": "madencilik, döngüsel. Düşük olan alındı: gelecek yıl HBK 5.668 × 12 F/K = 68.02 ve analist hedefi 55.12 (4 analist) × 0,9 = 49.6.",
+     "rank": 41,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %9 pahalı."
+    },
+    {
+     "symbol": "688256.SS",
+     "name": "Cambricon Technologies",
+     "currency": "CNY",
+     "yahoo": "688256.SS",
+     "fair": 951.9,
+     "mos": 40,
+     "fairNote": "YZ çipi, çok yüksek değerleme riski. Düşük olan alındı: gelecek yıl HBK 21.15 × 45 F/K = 951.9 ve analist hedefi 1622.0 (8 analist) × 0,9 = 1460.0.",
+     "rank": 42,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %18 pahalı."
+    },
+    {
+     "symbol": "MP",
+     "name": "MP Materials Corp.",
+     "currency": "USD",
+     "fair": 45.15,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 64.5 (16 analist) × 0.7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 43,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %21 iskontolu."
+    },
+    {
+     "symbol": "RKLB",
+     "name": "Rocket Lab Corporation",
+     "currency": "USD",
+     "fair": 63.22,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 90.32 (22 analist) × 0.7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 44,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %20 iskontolu."
+    },
+    {
+     "symbol": "LWLG",
+     "name": "Lightwave Logic, Inc.",
+     "currency": "USD",
+     "fair": 3.6,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 6.0 (1 analist) × 0.6 (iyimserlik indirimi). Belirsizlik çok yüksek. Az analist; güvenilirliği düşük.",
+     "rank": 45,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %19 iskontolu."
+    },
+    {
+     "symbol": "BHP",
+     "name": "BHP Group Limited",
+     "currency": "USD",
+     "fair": 60.0,
+     "mos": 30,
+     "fairNote": "madencilik, döngüsel. Düşük olan alındı: gelecek yıl HBK 5.0 × 12 F/K = 60.0 ve analist hedefi 79.36 (7 analist) × 0,9 = 71.42.",
+     "rank": 46,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %23 pahalı, temettü verimi ~%5.4."
+    },
+    {
+     "symbol": "POET",
+     "name": "POET Technologies Inc.",
+     "currency": "USD",
+     "fair": 4.53,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 7.55 (1 analist) × 0.6 (iyimserlik indirimi). Belirsizlik çok yüksek. Az analist; güvenilirliği düşük.",
+     "rank": 47,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %14 iskontolu."
+    },
+    {
+     "symbol": "KRDMD",
+     "name": "KARDEMİR KARABÜK DEMİR ÇELİK SANAYİ VE TİCARET A.Ş.",
+     "currency": "TRY",
+     "fair": 36.25,
+     "mos": 40,
+     "fairNote": "Kârlılık belirsiz; analist ortalama hedefi 51.79 (6 analist) × 0.7.",
+     "rank": 48,
+     "rankNote": "BIST, kârlılık zayıf, adil değere göre %0 pahalı."
+    },
+    {
+     "symbol": "JNJ",
+     "name": "Johnson & Johnson",
+     "currency": "USD",
+     "fair": 185.8,
+     "mos": 20,
+     "fairNote": "ilaç, defansif. Düşük olan alındı: gelecek yıl HBK 11.61 × 16 F/K = 185.8 ve analist hedefi 279.8 (22 analist) × 0,9 = 251.9.",
+     "rank": 49,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %48 pahalı, temettü verimi ~%1.9."
+    },
+    {
+     "symbol": "ASELS",
+     "name": "ASELSAN ELEKTRONİK SANAYİ VE TİCARET A.Ş.",
+     "currency": "TRY",
+     "fair": 208.7,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 20.87 × 10 F/K = 208.7 ve analist hedefi 468.6 (11 analist) × 0,85 = 398.3. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 50,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %59 pahalı."
+    },
+    {
+     "symbol": "MRNA",
+     "name": "Moderna, Inc.",
+     "currency": "USD",
+     "fair": 114.6,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 163.7 (19 analist) × 0.7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 51,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %100 pahalı."
+    },
+    {
+     "symbol": "DNA",
+     "name": "Ginkgo Bioworks Holdings, Inc.",
+     "currency": "USD",
+     "fair": 4.8,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 8.0 (2 analist) × 0.6 (iyimserlik indirimi). Belirsizlik çok yüksek. Az analist; güvenilirliği düşük.",
+     "rank": 52,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %55 pahalı."
+    }
+   ],
+   "crypto": [
+    {
+     "cg": "ethereum",
+     "symbol": "ETH",
+     "name": "Ethereum",
+     "note": "Investing izleme listesinden"
+    },
+    {
+     "cg": "ripple",
+     "symbol": "XRP",
+     "name": "XRP",
+     "note": "Investing izleme listesinden"
     }
    ]
   }

@@ -78,6 +78,7 @@ ol{margin:6px 0 0;padding-left:20px;line-height:1.8}
   <button data-tab="plan" onclick="show('plan')">🧭 Nakit Planı</button>
   <button data-tab="varlik" onclick="show('varlik')">💰 Varlıklar</button>
   <button data-tab="hisse" onclick="show('hisse')">📈 Hisseler</button>
+  <button data-tab="kripto" onclick="show('kripto')">🪙 Kripto</button>
   <button data-tab="bes" onclick="show('bes')">🏦 BES</button>
   <button data-tab="sigorta" onclick="show('sigorta')">🛡️ Hayat Sigortaları</button>
   <button data-tab="gsig" onclick="show('gsig')">🏥 Diğer Sigortalar</button>
@@ -95,7 +96,7 @@ ol{margin:6px 0 0;padding-left:20px;line-height:1.8}
 'use strict';
 // ---------- Yardımcılar ----------
 const KEY = 'aileFinans_v1';
-const APP_VERSION = '1.15.0';
+const APP_VERSION = '1.16.0';
 const AYLAR = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 const CURS = [['TRY','TL'],['EUR','Euro'],['USD','Dolar']];
 const CURS_A = [...CURS, ['GAU','Gram altın']];
@@ -151,7 +152,7 @@ function defaults(){
       incomeCats:['Maaş','Ticari gelir','Kira geliri','Temettü','Faiz','Diğer'],
       rates:{EUR:0,USD:0,GAU:0,GBP:0,SEK:0,CNY:0}, avKey:'', dismissed:[], pushedLists:[], ratesDate:'', ratesSourceDate:'', autoRates:true, lastBackup:''
     },
-    transactions:[], budgets:{}, assets:[], goals:[], bes:[], policies:[], stocks:[], insurances:[], dues:[], plans:[], decisions:[],
+    transactions:[], budgets:{}, assets:[], goals:[], bes:[], policies:[], stocks:[], insurances:[], dues:[], plans:[], decisions:[], crypto:[],
     retirement:{age:48,retireAge:58,lifeTo:90,monthlyNeed:5000,current:0,monthly:0,realReturn:3.5,wr:3.5,lump:0}
   };
 }
@@ -521,7 +522,9 @@ function worth(){
   for(const p of S.policies){ const v=toTRY(p.value,p.currency); assets+=v; fin+=v; ins+=v; }
   let stk=0;
   for(const x of S.stocks){ if(num(x.shares)>0){ const c=stockCalc(x); assets+=c.valTRY; fin+=c.valTRY; stk+=c.valTRY; div+=c.divTRY; } }
-  return {assets,debt,net:assets-debt,fin,div,bes,ins,stk};
+  let crp=0;
+  for(const c of (S.crypto||[])){ if(num(c.qty)>0){ const v=toTRY(num(c.qty)*(num(c.price)||num(c.cost)),'USD'); assets+=v; fin+=v; crp+=v; } }
+  return {assets,debt,net:assets-debt,fin,div,bes,ins,stk,crp};
 }
 // ---------- Otomatik aylık ödemeler (borç taksitleri, BES katkıları) ----------
 function addMonths(m,k){ let [y,mo]=m.split('-').map(Number); mo+=k; while(mo>12){mo-=12;y++;} while(mo<1){mo+=12;y--;} return y+'-'+pad2(mo); }
@@ -622,8 +625,8 @@ function cats(type){ return [...(type==='gelir'?S.settings.incomeCats:S.settings
 // ---------- Görünüm ----------
 let swReg=null, installEvt=null;
 let tab='ozet', filterMonth=ym(today()), editId=null, editAsset=null, editBes=null, editPol=null, editStock=null, editIns=null, renewFrom=null, editDue=null, prefillDue=null;
-const VIEWS = {ozet:vOzet, islem:vIslem, butce:vButce, plan:vPlan, varlik:vVarlik, hisse:vHisse, bes:vBes, sigorta:vSigorta, gsig:vGsig, vergi:vVergi, hedef:vHedef, emekli:vEmekli, ayar:vAyar};
-function show(t){ tab=t; editId=null; editAsset=null; editBes=null; editPol=null; editStock=null; editIns=null; renewFrom=null; editDue=null; prefillDue=null; render(); window.scrollTo(0,0); }
+const VIEWS = {ozet:vOzet, islem:vIslem, butce:vButce, plan:vPlan, varlik:vVarlik, hisse:vHisse, kripto:vKripto, bes:vBes, sigorta:vSigorta, gsig:vGsig, vergi:vVergi, hedef:vHedef, emekli:vEmekli, ayar:vAyar};
+function show(t){ tab=t; editCrypto=null; editId=null; editAsset=null; editBes=null; editPol=null; editStock=null; editIns=null; renewFrom=null; editDue=null; prefillDue=null; render(); window.scrollTo(0,0); }
 function render(){
   if(!S) return;
   const lb=document.getElementById('lockBtn'); if(lb) lb.style.display=LOCK?'':'none';
@@ -722,6 +725,8 @@ function computeAlerts(){
   else if(tt.inc>0 && tt.exp>=tt.inc*0.9) out.push({lv:'amber',tx:`Bu ay harcamaların gelirinin %${nf.format(tt.exp/tt.inc*100)} seviyesinde (gelir ${money(tt.inc)}, gider ${money(tt.exp)})`});
   for(const x of S.stocks) if(num(x.price)>0 && num(x.target)>0 && num(x.price)<=num(x.target))
     out.push({lv:'green',tx:`${x.symbol} hedef alım fiyatının altında: ${money2(num(x.price),x.currency)} (hedef ${money2(num(x.target),x.currency)})`});
+  for(const c of (S.crypto||[])) if(num(c.price)>0 && num(c.target)>0 && num(c.price)<=num(c.target))
+    out.push({lv:'green',tx:`${c.symbol} hedef alım fiyatının altında: ${money2(num(c.price),'USD')} (hedef ${money2(num(c.target),'USD')})`});
   for(const i of S.insurances){
     if(!i.end) continue; const k=daysBetween(t,i.end);
     const renewed=S.insurances.some(o=>o!==i && o.type===i.type && normKey(o.name)===normKey(i.name) && o.start && daysBetween(i.end,o.start)>=-20);
@@ -1006,7 +1011,7 @@ function vVarlik(){
   if(!S.assets.length) return h+`<p class="note">Henüz varlık eklenmedi.</p>`;
   const w=worth(), list=S.assets.slice().sort((x,y)=>ATYPES.indexOf(x.type)-ATYPES.indexOf(y.type));
   h+=`<div class="grid">${stat('Toplam varlık',money(w.assets))}${stat('Borçlar',money(w.debt),'neg')}${stat('Net servet',money(w.net)+(eur?`<div class="note">≈ ${money(w.net/eur,'EUR')}</div>`:''),w.net>=0?'pos':'neg')}${stat('Finansal varlıklar (net)',money(w.fin)+'<div class="note">Gayrimenkul ve araç hariç'+(w.bes||w.ins||w.stk?', hisse/BES/sigorta dahil':'')+'</div>')}</div>`;
-  const extra=[w.stk?`hisse portföyü (${money(w.stk)})`:'', w.bes?`BES'in hak edilen kısmı (${money(w.bes)})`:'', w.ins?`hayat sigortası birikimleri (${money(w.ins)})`:''].filter(Boolean);
+  const extra=[w.stk?`hisse portföyü (${money(w.stk)})`:'', w.bes?`BES'in hak edilen kısmı (${money(w.bes)})`:'', w.ins?`hayat sigortası birikimleri (${money(w.ins)})`:'', w.crp?`kripto (${money(w.crp)})`:''].filter(Boolean);
   if(extra.length) h+=`<p class="note">Toplamlara ${extra.join(', ')} dahildir.</p>`;
   h+=`<div class="card"><div class="scroll"><table><tr><th>Adı</th><th>Tür</th><th class="num">Miktar</th><th class="num">Değer (TL)</th>${eur?'<th class="num">Değer (€)</th>':''}<th class="num">Yıllık temettü</th><th class="num">Pay</th><th></th></tr>`+
     list.map(x=>{ const v=assetTRY(x), d=assetDivTRY(x), debt=x.type==='Borç';
@@ -1104,12 +1109,12 @@ function vHisse(){
           <td class="num"><button class="link" onclick="editStockFn('${x.id}')">düzenle</button><button class="link del" onclick="delStock('${x.id}')">sil</button></td></tr>`; }).join('')+`</table></div></div>`;
     h+=divCalendar(own);
   }
-  h+=`<div class="card"><h3>🔭 İzleme listesi (almayı düşündüklerin)</h3>`;
+  h+=`<div class="card"><h3>🔭 İzleme listesi (almayı düşündüklerin)</h3>${watch.some(x=>num(x.rank))?'<p class="note">Sıralama Claude\'un değerlendirmesidir (değerleme, şirket kalitesi, risk ve temettü stratejine uygunluk); her ay güncellenir. Yatırım danışmanlığı değildir.</p>':''}`;
   if(!watch.length) h+=`<p class="note">Almayı düşündüğün hisseleri adet = 0 olarak ekle ve hedef alım fiyatı gir. Fiyat hedefin altına inince Özet sayfasında uyarı çıkar.</p>`;
   else h+=`<div class="scroll"><table><tr><th>Hisse</th><th class="num">Fiyat</th><th class="num">Adil değer</th><th class="num">Hedef</th><th>Durum</th><th class="num">Temettü verimi</th><th>Not</th><th></th></tr>`+
-    [...watch].sort((a,b)=>(fairGap(b)??-999)-(fairGap(a)??-999)).map(x=>`<tr><td><b>${esc(x.symbol)}</b><div class="note">${esc(x.name||'')}</div></td><td class="num">${num(x.price)?money2(num(x.price),x.currency):'—'}<div class="note">${x.priceDate?fmtDate(x.priceDate):''}</div></td>
+    [...watch].sort((a,b)=>(num(a.rank)||999)-(num(b.rank)||999) || (fairGap(b)??-999)-(fairGap(a)??-999)).map(x=>`<tr><td>${num(x.rank)?`<span class="badge" style="background:var(--accent);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-right:4px">${x.rank}</span>`:''}<b>${esc(x.symbol)}</b><div class="note">${esc(x.name||'')}</div></td><td class="num">${num(x.price)?money2(num(x.price),x.currency):'—'}<div class="note">${x.priceDate?fmtDate(x.priceDate):''}</div></td>
       <td class="num">${fairCell(x)}</td><td class="num">${num(x.target)?money2(num(x.target),x.currency):'—'}</td><td>${targetStatus(x)}</td>
-      <td class="num">${num(x.div)&&num(x.price)?'%'+nf2.format(num(x.div)/num(x.price)*100):''}</td><td class="note" style="min-width:220px">${esc(x.note||'')}${x.fairNote?`<div style="margin-top:4px"><b>Adil değer:</b> ${esc(x.fairNote)}${x.fairDate?' ('+fmtDate(x.fairDate)+')':''}</div>`:''}</td>
+      <td class="num">${num(x.div)&&num(x.price)?'%'+nf2.format(num(x.div)/num(x.price)*100):''}</td><td class="note" style="min-width:220px">${x.rankNote?`<div><b>Sıra #${x.rank}:</b> ${esc(x.rankNote)}</div>`:''}${esc(x.note||'')}${x.fairNote?`<div style="margin-top:4px"><b>Adil değer:</b> ${esc(x.fairNote)}${x.fairDate?' ('+fmtDate(x.fairDate)+')':''}</div>`:''}</td>
       <td class="num"><button class="link" onclick="editStockFn('${x.id}')">düzenle</button><button class="link del" onclick="delStock('${x.id}')">sil</button></td></tr>`).join('')+`</table></div>`;
   h+=`</div>`+investPlan();
   return h;
@@ -1161,8 +1166,11 @@ function addStock(ev){
 // Claude'un GitHub'a koyduğu izleme listeleri (prices/izleme.json) bir kez, kendiliğinden eklenir
 async function pullWatchlists(){
   let d; try { d=await getJSON('prices/izleme.json?t='+Date.now()); } catch(e){ return; }
-  const done=S.settings.pushedLists||(S.settings.pushedLists=[]); let add=[], upd=0;
+  const done=S.settings.pushedLists||(S.settings.pushedLists=[]); let add=[], upd=0, addC=[];
   for(const L of (d.lists||[])){ if(!L.id || done.includes(L.id)) continue;
+    for(const c of (L.crypto||[])){ if(!c.cg) continue; const ex=(S.crypto||(S.crypto=[])).find(z=>z.cg===c.cg);
+      if(ex){ if(c.target!=null && ex.targetSrc!=='user'){ ex.target=num(c.target); } if(c.note) ex.note=c.note; upd++; continue; }
+      S.crypto.push({id:uid(), cg:c.cg, symbol:String(c.symbol||'').toUpperCase(), name:c.name||'', qty:0, cost:0, price:0, change:null, priceDate:'', target:num(c.target), note:c.note||''}); addC.push(c.symbol); }
     for(const y of (L.stocks||[])){ const sym=String(y.symbol||'').trim().toUpperCase(); if(!sym) continue;
       const ex=S.stocks.find(x=>sameStock(x,y));
       if(ex){ applyFair(ex,y,L.date); if(!ex.yahoo && y.yahoo) ex.yahoo=y.yahoo; upd++; continue; }
@@ -1171,12 +1179,14 @@ async function pullWatchlists(){
       applyFair(x,y,L.date); S.stocks.push(x); add.push(x); }
     done.push(L.id); }
   save();
+  if(addC.length){ cryptoMsg='➕ Kripto izleme listesine eklendi: '+addC.join(', '); fetchCrypto(false); }
   if(add.length||upd){ priceMsg=(add.length?`➕ İzleme listesine eklendi: ${add.map(x=>x.symbol).join(', ')}`:'')+(upd?`${add.length?' · ':''}🎯 ${upd} hissenin adil değeri güncellendi`:''); updateStatus(); if(!formDirty()) render(); if(add.length) fetchPrices(false, add.map(x=>x.id)); }
 }
 // Aynı hisse mi? (Alpha Vantage ve Yahoo borsa ekleri eşlenir: .LON=.L, .DEX=.DE, .PAR=.PA, .STO=.ST, .TRT=.TO; BIST'te .IS)
 function canonSym(s){ return String(s||'').toUpperCase().trim().replace(/\.LON$/,'.L').replace(/\.DEX$/,'.DE').replace(/\.PAR$/,'.PA').replace(/\.STO$/,'.ST').replace(/\.TRT$/,'.TO').replace(/\.(IS|IST|E)$/,''); }
 function sameStock(x,y){ const a=[x.symbol,x.yahoo].filter(Boolean).map(canonSym), b=[y.symbol,y.yahoo].filter(Boolean).map(canonSym); return a.some(k=>b.includes(k)); }
 function applyFair(x,y,date){
+  if(y.rank!=null){ x.rank=num(y.rank)||0; x.rankNote=y.rankNote||''; }
   if(!(num(y.fair)>0) || x.fairSrc==='user') return;
   x.fair=num(y.fair); x.mos=num(y.mos); x.fairNote=y.fairNote||''; x.fairDate=date||today(); x.fairSrc='claude'; x.target=fairTarget(x.fair,x.mos);
 }
@@ -1796,6 +1806,68 @@ async function importIns(inp){
   alert(`✅ Aktarıldı: ${added} yeni, ${updated} güncellenen kayıt.`);
 }
 
+// ---- Kripto: fiyatlar CoinGecko'dan (ücretsiz, anahtarsız), dolar bazında ----
+const CG='https://api.coingecko.com/api/v3/'; let cryptoBusy=false, cryptoMsg='', editCrypto=null;
+async function fetchCrypto(manual){
+  const L=(S.crypto||[]).filter(c=>c.cg); if(!L.length || cryptoBusy) return;
+  cryptoBusy=true; cryptoMsg='⏳ Kripto fiyatları alınıyor…'; if(tab==='kripto') updateStatus();
+  try {
+    const d=await getJSON(CG+'simple/price?ids='+encodeURIComponent([...new Set(L.map(c=>c.cg))].join(','))+'&vs_currencies=usd&include_24hr_change=true&include_market_cap=true');
+    let n=0; for(const c of L){ const q=d[c.cg]; if(q && q.usd>0){ c.price=q.usd; c.change=q.usd_24h_change!=null?+q.usd_24h_change.toFixed(2):null; c.mcap=q.usd_market_cap||0; c.priceDate=today(); n++; } }
+    cryptoMsg=`🌐 ${n} kripto fiyatı güncellendi (${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})})`; if(n) save();
+  } catch(e){ cryptoMsg='⚠️ Kripto fiyatları alınamadı'+(e.message?' ('+e.message+')':''); if(manual) alert('Kripto fiyatları alınamadı. İnternet bağlantını kontrol et ya da biraz sonra tekrar dene (ücretsiz servis dakikada sınırlı istek kabul eder).'); }
+  cryptoBusy=false; if(manual || !formDirty()) render();
+}
+async function searchCrypto(){
+  const q=(document.getElementById('cSrch')||{}).value||'', box=document.getElementById('cRes'); if(!q.trim()||!box) return;
+  box.innerHTML='<p class="note">⏳ Aranıyor…</p>';
+  try { const d=await getJSON(CG+'search?query='+encodeURIComponent(q.trim())); const m=(d.coins||[]).slice(0,8); window._csr=m;
+    box.innerHTML=m.length?'<div class="srch">'+m.map((c,i)=>`<div onclick="pickCrypto(${i})"><b>${esc(String(c.symbol).toUpperCase())}</b> — ${esc(c.name)} <span class="note">${c.market_cap_rank?'· piyasa değeri sırası #'+c.market_cap_rank:''}</span></div>`).join('')+'</div>':'<p class="note">Sonuç bulunamadı.</p>';
+  } catch(e){ box.innerHTML='<p class="note">Arama yapılamadı (internet bağlantısı?).</p>'; }
+}
+function pickCrypto(i){ const c=(window._csr||[])[i], f=document.querySelector('main form'); if(!c||!f) return; f.cg.value=c.id; f.symbol.value=String(c.symbol).toUpperCase(); f.name.value=c.name; document.getElementById('cRes').innerHTML=''; f.qty.focus(); }
+function vKripto(){
+  const L=S.crypto||(S.crypto=[]), e=editCrypto?L.find(c=>c.id===editCrypto):null, usd=rate('USD');
+  let h=`<h2>🪙 Kripto</h2>`+ratesWarn();
+  h+=`<div class="card"><h3>${e?'Düzenle':'Kripto ekle'}</h3>
+    ${!e?`<div class="row" style="margin-bottom:10px"><label style="flex:1;min-width:220px">🔎 Kripto ara (ad ya da sembol)<input id="cSrch" placeholder="ör. bitcoin, ETH, XRP" onkeydown="if(event.key==='Enter'){event.preventDefault();searchCrypto()}"></label><button type="button" class="btn sec" onclick="searchCrypto()">Ara</button></div><div id="cRes"></div>`:''}
+    <form class="row" onsubmit="addCrypto(event)"><input type="hidden" name="cg" value="${esc(e?e.cg:'')}">
+      <label>Sembol<input name="symbol" required value="${esc(e?e.symbol:'')}" style="width:110px" placeholder="ör. BTC"></label>
+      <label>Ad<input name="name" value="${esc(e?e.name:'')}"></label>
+      <label>Miktar (0 = izleme)<input type="number" name="qty" step="any" min="0" value="${e?e.qty:''}" placeholder="0" style="width:130px"></label>
+      <label>Ortalama maliyet ($)<input type="number" name="cost" step="any" min="0" value="${e&&e.cost?e.cost:''}" style="width:130px"></label>
+      <label>Hedef alım fiyatı ($)<input type="number" name="target" step="any" min="0" value="${e&&e.target?e.target:''}" style="width:130px"></label>
+      <label style="flex:1;min-width:160px">Not<input name="note" value="${esc(e?e.note||'':'')}"></label>
+      <button class="btn">${e?'Kaydet':'Ekle'}</button>${e?'<button type="button" class="btn sec" onclick="editCrypto=null;render()">Vazgeç</button>':''}
+    </form><p class="note">Önce aramayla seç: fiyatın otomatik gelmesi için CoinGecko kimliği gerekir. Tutarlar dolar ($) bazında; TL karşılığı güncel kurla hesaplanır.</p></div>`;
+  h+=`<div class="row" style="margin-bottom:16px"><button class="btn" onclick="fetchCrypto(true)" ${cryptoBusy?'disabled':''}>🌐 Fiyatları güncelle</button><span class="note">${esc(cryptoMsg)}</span></div>`;
+  const own=L.filter(c=>num(c.qty)>0), watch=L.filter(c=>!(num(c.qty)>0));
+  const pr=c=>num(c.price)?`${money2(num(c.price),'USD')}<div class="note">${c.change!=null?`<span class="${c.change>=0?'pos':'neg'}">24s %${nf2.format(c.change)}</span>`:''}${c.mcap?' · PD '+nf.format(c.mcap/1e9)+' mlr $':''}</div>`:'<span class="note">—</span>';
+  const btn=c=>`<td class="num"><button class="link" onclick="editCrypto='${c.id}';render();window.scrollTo(0,0)">düzenle</button><button class="link del" onclick="delCrypto('${c.id}')">sil</button></td>`;
+  if(own.length){
+    let v=0,k=0; own.forEach(c=>{ v+=num(c.qty)*(num(c.price)||num(c.cost)); k+=num(c.qty)*num(c.cost); });
+    h+=`<div class="grid">${stat('Kripto değeri',money(v*usd)+`<div class="note">${money(v,'USD')}</div>`)}${stat('Kâr / zarar',(v-k>=0?'+':'')+money(v-k,'USD')+`<div class="note">%${nf2.format(k?(v-k)/k*100:0)}</div>`,v-k>=0?'pos':'neg')}</div>`;
+    h+=`<div class="card"><h3>Elimdekiler</h3><div class="scroll"><table><tr><th>Kripto</th><th class="num">Miktar</th><th class="num">Maliyet</th><th class="num">Fiyat</th><th class="num">Değer (TL)</th><th class="num">K/Z</th><th></th></tr>`+
+      own.map(c=>{ const val=num(c.qty)*(num(c.price)||num(c.cost)), g=val-num(c.qty)*num(c.cost);
+        return `<tr><td><b>${esc(c.symbol)}</b><div class="note">${esc(c.name||'')}</div></td><td class="num">${nf2.format(num(c.qty))}</td><td class="num">${money2(num(c.cost),'USD')}</td><td class="num">${pr(c)}</td><td class="num">${money(val*usd)}</td><td class="num ${g>=0?'pos':'neg'}">${g>=0?'+':''}${money(g,'USD')}</td>${btn(c)}</tr>`; }).join('')+`</table></div></div>`;
+  }
+  h+=`<div class="card"><h3>🔭 Kripto izleme listesi</h3>`+(watch.length?`<div class="scroll"><table><tr><th>Kripto</th><th class="num">Fiyat</th><th class="num">Hedef</th><th>Durum</th><th>Not</th><th></th></tr>`+
+    watch.map(c=>`<tr><td><b>${esc(c.symbol)}</b><div class="note">${esc(c.name||'')}</div></td><td class="num">${pr(c)}</td><td class="num">${num(c.target)?money2(num(c.target),'USD'):'—'}</td><td>${targetStatus({price:c.price,target:c.target})}</td><td class="note">${esc(c.note||'')}</td>${btn(c)}</tr>`).join('')+`</table></div>`
+    :'<p class="note">Takip etmek istediğin kriptoları miktar 0 olarak ekle.</p>')+`</div>
+    <p class="note">Kripto paralar çok oynaktır; değeri kısa sürede büyük oranda düşebilir. Bilgi amaçlıdır, yatırım danışmanlığı değildir.</p>`;
+  return h;
+}
+function addCrypto(ev){
+  ev.preventDefault(); const f=ev.target, L=S.crypto, old=editCrypto?L.find(c=>c.id===editCrypto):null;
+  const x={id:editCrypto||uid(), cg:f.cg.value||(old&&old.cg)||'', symbol:f.symbol.value.trim().toUpperCase(), name:f.name.value.trim(), qty:num(f.qty.value), cost:num(f.cost.value),
+    target:num(f.target.value), targetSrc: old && num(f.target.value)===num(old.target) ? old.targetSrc||'' : 'user', note:f.note.value.trim(),
+    price:old?old.price:0, change:old?old.change:null, mcap:old?old.mcap:0, priceDate:old?old.priceDate:''};
+  if(!old && x.cg && L.some(c=>c.cg===x.cg)){ alert(x.symbol+' zaten listede.'); return; }
+  if(x.qty>0 && !x.cost){ alert('Elindeki kripto için ortalama maliyeti gir (izleme için miktar 0 bırak).'); return; }
+  if(old) L[L.indexOf(old)]=x; else L.push(x); editCrypto=null; save(); render(); if(!x.price && x.cg) fetchCrypto(false);
+}
+function delCrypto(id){ const c=S.crypto.find(z=>z.id===id); if(c && confirm(c.symbol+' silinsin mi?')){ S.crypto=S.crypto.filter(z=>z.id!==id); save(); render(); } }
+
 // ---- Nakit Planı: eldeki ve her ay artan nakdin nereye gideceği ----
 // Kullanıcıya soru sorulmaz; her şey programdaki verilerden türetilir.
 const PB=[['hisseY','Yabancı hisse','#1f6f5c'],['hisseT','Türk hisse / fon','#5aa58b'],['altin','Altın','#c99a12'],['doviz','Döviz (USD/EUR)','#3b6ea8'],['tl','TL (para piyasası fonu / mevduat)','#8a8f98']];
@@ -2153,6 +2225,7 @@ function boot(){
   if(booted) return; booted=true;
   if(S.settings.autoRates && S.settings.ratesDate!==today()) fetchRates(false);
   setTimeout(pullWatchlists,800);
+  if((S.crypto||[]).length) setTimeout(()=>fetchCrypto(false),2000);
   if(S.stocks.some(x=>x.priceDate!==today())) setTimeout(()=>fetchPrices(false),1500);
   if(S.bes.some(b=>(b.funds||[]).length) && S.settings.fundsDate!==today()) setTimeout(()=>fetchFundPrices(false),800);
 }
