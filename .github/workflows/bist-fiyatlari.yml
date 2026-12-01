@@ -2,7 +2,7 @@ name: BIST hisse fiyatları
 
 on:
   schedule:
-    - cron: '33 7,10,13 * * 1-5'   # 10:33, 13:33, 16:33 (TR)
+    - cron: '33 7-14 * * 1-5'      # Seans boyunca saat başı: 10:33–17:33 (TR)
     - cron: '23 15 * * 1-5'        # 18:23 (TR, kapanış sonrası)
   workflow_dispatch:
   push:

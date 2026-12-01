@@ -2,8 +2,7 @@ name: Yabancı hisse fiyatları ve temel veriler
 
 on:
   schedule:
-    - cron: '47 21 * * 1-5'   # ABD kapanışından sonra (00:47 TR)
-    - cron: '17 16 * * 1-5'   # Avrupa kapanışından sonra (19:17 TR)
+    - cron: '17 7-21 * * 1-5' # Borsa saatlerinde saat başı: 10:17–00:17 (TR), Avrupa ve ABD kapanışları dahil
     - cron: '37 4 * * 6'      # Cumartesi: temel veriler
   workflow_dispatch:
   push:
