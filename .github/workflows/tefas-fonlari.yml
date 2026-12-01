@@ -25,6 +25,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install tefas-crawler==0.6.0
+      - run: python -c "import inspect,tefas.crawler as c;print(inspect.getsource(c))" | head -150
       - run: python scripts/tefas_yat.py
       - name: Değişiklik varsa kaydet
         run: |
