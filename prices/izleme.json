@@ -974,6 +974,514 @@
      "note": "Investing izleme listesinden"
     }
    ]
+  },
+  {
+   "id": "2026-12-aylik-guncelleme",
+   "date": "2026-12-01",
+   "title": "Aylık adil değer ve sıralama",
+   "updateOnly": true,
+   "stocks": [
+    {
+     "symbol": "FROTO",
+     "currency": "TRY",
+     "fair": 110.7,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 14.07 × 10 F/K = 140.7 ve analist hedefi 130.3 (13 analist) × 0,85 = 110.7. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 1,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %38 iskontolu, temettü verimi ~%9.8."
+    },
+    {
+     "symbol": "NVDA",
+     "currency": "USD",
+     "fair": 218.0,
+     "mos": 30,
+     "fairNote": "yarı iletken, döngüsel. Düşük olan alındı: gelecek yıl HBK 16.61 × 22 F/K = 365.3 ve analist hedefi 242.3 (59 analist) × 0,9 = 218.0.",
+     "rank": 2,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %30 iskontolu."
+    },
+    {
+     "symbol": "TSM",
+     "currency": "USD",
+     "fair": 515.1,
+     "mos": 25,
+     "fairNote": "yarı iletken. Düşük olan alındı: gelecek yıl HBK 23.42 × 22 F/K = 515.1 ve analist hedefi 586.7 (20 analist) × 0,9 = 528.0.",
+     "rank": 3,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %29 iskontolu, temettü verimi ~%1.0."
+    },
+    {
+     "symbol": "ASML.AS",
+     "yahoo": "ASML.AS",
+     "currency": "EUR",
+     "fair": 1709,
+     "mos": 25,
+     "fairNote": "çip ekipmanı tekeli. Düşük olan alındı: gelecek yıl HBK 56.98 × 30 F/K = 1709 ve analist hedefi 2076 (33 analist) × 0,9 = 1869.",
+     "rank": 4,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %29 iskontolu."
+    },
+    {
+     "symbol": "SAHOL",
+     "currency": "TRY",
+     "fair": 124.8,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 12.48 × 10 F/K = 124.8 ve analist hedefi 160.4 (7 analist) × 0,85 = 136.4. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 5,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %40 iskontolu, temettü verimi ~%1.9."
+    },
+    {
+     "symbol": "TCELL",
+     "currency": "TRY",
+     "fair": 132.6,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 15.66 × 10 F/K = 156.6 ve analist hedefi 155.9 (9 analist) × 0,85 = 132.6. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 6,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %33 iskontolu, temettü verimi ~%4.5."
+    },
+    {
+     "symbol": "MGROS",
+     "currency": "TRY",
+     "fair": 606.1,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 60.61 × 10 F/K = 606.1 ve analist hedefi 906.2 (13 analist) × 0,85 = 770.2. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 7,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %33 iskontolu, temettü verimi ~%2.7."
+    },
+    {
+     "symbol": "PAAS",
+     "currency": "USD",
+     "fair": 46.59,
+     "mos": 30,
+     "fairNote": "gümüş. Düşük olan alındı: gelecek yıl HBK 3.88 × 12 F/K = 46.59 ve analist hedefi 55.46 (7 analist) × 0,9 = 49.91.",
+     "rank": 8,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %25 iskontolu, temettü verimi ~%2.1."
+    },
+    {
+     "symbol": "FRES.L",
+     "yahoo": "FRES.L",
+     "currency": "GBX",
+     "fair": 2911,
+     "mos": 30,
+     "fairNote": "gümüş/altın madeni. Düşük olan alındı: gelecek yıl HBK 2.88 $ (≈218.6p, 1$=0,7577£) × 14 F/K = 3060 ve analist hedefi 3234 (14 analist) × 0,9 = 2911.",
+     "rank": 9,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %20 iskontolu, temettü verimi ~%4.9."
+    },
+    {
+     "symbol": "XYL",
+     "currency": "USD",
+     "fair": 112.0,
+     "mos": 20,
+     "fairNote": "su teknolojisi. Düşük olan alındı: gelecek yıl HBK 5.81 × 24 F/K = 139.4 ve analist hedefi 124.5 (16 analist) × 0,9 = 112.0.",
+     "rank": 10,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %14 iskontolu, temettü verimi ~%1.8."
+    },
+    {
+     "symbol": "GLEN.L",
+     "yahoo": "GLEN.L",
+     "currency": "GBX",
+     "fair": 582.5,
+     "mos": 30,
+     "fairNote": "madencilik/emtia ticareti. Düşük olan alındı: gelecek yıl HBK 0.64 $ (≈48.5p, 1$=0,7577£) × 12 F/K = 582.5 ve analist hedefi 682.2 (20 analist) × 0,9 = 614.0.",
+     "rank": 11,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %18 iskontolu, temettü verimi ~%2.7."
+    },
+    {
+     "symbol": "CCJ",
+     "currency": "USD",
+     "fair": 82.26,
+     "mos": 30,
+     "fairNote": "uranyum. Düşük olan alındı: gelecek yıl HBK 2.35 × 35 F/K = 82.26 ve analist hedefi 113.7 (9 analist) × 0,9 = 102.3.",
+     "rank": 12,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %20 iskontolu."
+    },
+    {
+     "symbol": "CHRT.L",
+     "yahoo": "CHRT.L",
+     "currency": "GBX",
+     "fair": 1517,
+     "mos": 30,
+     "fairNote": "savunma. Düşük olan alındı: gelecek yıl HBK 76.45 (peni) × 22 F/K = 1682 ve analist hedefi 1686 (9 analist) × 0,9 = 1517.",
+     "rank": 13,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %13 iskontolu, temettü verimi ~%1.4."
+    },
+    {
+     "symbol": "FCX",
+     "currency": "USD",
+     "fair": 62.83,
+     "mos": 30,
+     "fairNote": "bakır. Düşük olan alındı: gelecek yıl HBK 4.19 × 15 F/K = 62.83 ve analist hedefi 78.22 (22 analist) × 0,9 = 70.40.",
+     "rank": 14,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %19 iskontolu, temettü verimi ~%1.2."
+    },
+    {
+     "symbol": "CENER.AT",
+     "yahoo": "CENER.AT",
+     "currency": "EUR",
+     "fair": 24.41,
+     "mos": 30,
+     "fairNote": "kablo/enerji altyapısı. Gelecek yıl HBK 1.356 (son 12 ay ×1,2 büyüme varsayımı; analist tahmini yok) × 18 F/K = 24.41.",
+     "rank": 15,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %12 iskontolu, temettü verimi ~%1.2."
+    },
+    {
+     "symbol": "PGSUS",
+     "currency": "TRY",
+     "fair": 197.4,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 24.26 × 10 F/K = 242.6 ve analist hedefi 232.2 (10 analist) × 0,85 = 197.4. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 16,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %23 iskontolu."
+    },
+    {
+     "symbol": "MDT",
+     "currency": "USD",
+     "fair": 96.96,
+     "mos": 20,
+     "fairNote": "medikal. Düşük olan alındı: gelecek yıl HBK 6.31 × 16 F/K = 100.9 ve analist hedefi 107.7 (26 analist) × 0,9 = 96.96.",
+     "rank": 17,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %2 iskontolu, temettü verimi ~%3.0."
+    },
+    {
+     "symbol": "RIO.L",
+     "yahoo": "RIO.L",
+     "currency": "GBX",
+     "fair": 6854,
+     "mos": 30,
+     "fairNote": "madencilik. Düşük olan alındı: gelecek yıl HBK 7.89 $ (≈598.0p, 1$=0,7577£) × 12 F/K = 7176 ve analist hedefi 7616 (20 analist) × 0,9 = 6854.",
+     "rank": 18,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %12 iskontolu, temettü verimi ~%5.9."
+    },
+    {
+     "symbol": "THYAO",
+     "currency": "TRY",
+     "fair": 388.3,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 69.74 × 10 F/K = 697.4 ve analist hedefi 456.8 (14 analist) × 0,85 = 388.3. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 19,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %19 iskontolu."
+    },
+    {
+     "symbol": "SAN.PA",
+     "yahoo": "SAN.PA",
+     "currency": "EUR",
+     "fair": 96.35,
+     "mos": 20,
+     "fairNote": "ilaç. Düşük olan alındı: gelecek yıl HBK 9.37 × 13 F/K = 121.8 ve analist hedefi 107.1 (21 analist) × 0,9 = 96.35.",
+     "rank": 20,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %3 pahalı, temettü verimi ~%4.2."
+    },
+    {
+     "symbol": "SATL",
+     "currency": "USD",
+     "fair": 6.16,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 8.80 (5 analist) × 0,7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 21,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %55 iskontolu. (İskonto puanda %45 ile sınırlandı.) Q3 geliri +%342 ve FAVÖK pozitif, ama sipariş birikimi 66,9 M$'a düştü, Palantir sözleşmesinin uzatılması belirsiz."
+    },
+    {
+     "symbol": "ISRG",
+     "currency": "USD",
+     "fair": 438.9,
+     "mos": 25,
+     "fairNote": "cerrahi robot. Düşük olan alındı: gelecek yıl HBK 12.47 × 38 F/K = 473.8 ve analist hedefi 487.7 (31 analist) × 0,9 = 438.9.",
+     "rank": 22,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %2 iskontolu."
+    },
+    {
+     "symbol": "UEC",
+     "currency": "USD",
+     "fair": 10.96,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 15.66 (11 analist) × 0,7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 23,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %44 iskontolu. Analist tahminleri sert düşürüldü; Yahoo hedef ortalaması gecikmeli olabilir, iskonto abartılı olabilir."
+    },
+    {
+     "symbol": "SHEL.L",
+     "yahoo": "SHEL.L",
+     "currency": "GBX",
+     "fair": 3830,
+     "mos": 30,
+     "fairNote": "enerji. Düşük olan alındı: gelecek yıl HBK 5.95 $ (≈450.5p, 1$=0,7577£) × 10 F/K = 4505 ve analist hedefi 4256 (16 analist) × 0,9 = 3830.",
+     "rank": 24,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %3 iskontolu, temettü verimi ~%3.2."
+    },
+    {
+     "symbol": "COPX",
+     "currency": "USD",
+     "fair": 0,
+     "mos": 0,
+     "fairNote": "",
+     "rank": 25,
+     "rankNote": "ETF (çeşitlendirilmiş bakır), temettü verimi ~%2.7.",
+     "note": "Bakır madencileri fonu (ETF); adil değer hesaplanmadı."
+    },
+    {
+     "symbol": "ASTOR",
+     "currency": "TRY",
+     "fair": 172.1,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 17.21 × 10 F/K = 172.1 ve analist hedefi 371.8 (5 analist) × 0,85 = 316.1. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 26,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %10 iskontolu, temettü verimi ~%1.4."
+    },
+    {
+     "symbol": "PG",
+     "currency": "USD",
+     "fair": 156.0,
+     "mos": 20,
+     "fairNote": "tüketim. Düşük olan alındı: gelecek yıl HBK 7.43 × 21 F/K = 156.0 ve analist hedefi 177.3 (23 analist) × 0,9 = 159.5.",
+     "rank": 27,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %11 pahalı, temettü verimi ~%2.5."
+    },
+    {
+     "symbol": "LMT",
+     "currency": "USD",
+     "fair": 566.0,
+     "mos": 20,
+     "fairNote": "savunma. Düşük olan alındı: gelecek yıl HBK 33.30 × 17 F/K = 566.0 ve analist hedefi 660.9 (22 analist) × 0,9 = 594.8.",
+     "rank": 28,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %8 pahalı, temettü verimi ~%2.4."
+    },
+    {
+     "symbol": "NEE",
+     "currency": "USD",
+     "fair": 74.28,
+     "mos": 20,
+     "fairNote": "kamu hizmeti. Düşük olan alındı: gelecek yıl HBK 4.37 × 17 F/K = 74.28 ve analist hedefi 94.31 (19 analist) × 0,9 = 84.88.",
+     "rank": 29,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %14 pahalı, temettü verimi ~%2.9."
+    },
+    {
+     "symbol": "BIMAS",
+     "currency": "TRY",
+     "fair": 386.6,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 38.66 × 10 F/K = 386.6 ve analist hedefi 537.1 (13 analist) × 0,85 = 456.6. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 30,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %4 iskontolu, temettü verimi ~%1.9."
+    },
+    {
+     "symbol": "ALV.DE",
+     "yahoo": "ALV.DE",
+     "currency": "EUR",
+     "fair": 404.2,
+     "mos": 20,
+     "fairNote": "sigorta. Düşük olan alındı: gelecek yıl HBK 33.68 × 12 F/K = 404.2 ve analist hedefi 457.0 (17 analist) × 0,9 = 411.3.",
+     "rank": 31,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %16 pahalı, temettü verimi ~%3.7."
+    },
+    {
+     "symbol": "EKGYO",
+     "currency": "TRY",
+     "fair": 19.76,
+     "mos": 40,
+     "fairNote": "Kârlılık belirsiz; analist ortalama hedefi 32.93 (3 analist) × 0,6. TL riski, marj %40.",
+     "rank": 32,
+     "rankNote": "BIST, kârlılık zayıf, adil değere göre %19 iskontolu, temettü verimi ~%3.7."
+    },
+    {
+     "symbol": "RGTI",
+     "currency": "USD",
+     "fair": 13.29,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 18.99 (13 analist) × 0,7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 33,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %33 iskontolu. Q3 geliri 1,4 M$ ile beklentinin altında; yıl hedefi tek bir C-DAC teslimine bağlı."
+    },
+    {
+     "symbol": "SCCO",
+     "currency": "USD",
+     "fair": 135.8,
+     "mos": 30,
+     "fairNote": "bakır. Düşük olan alındı: gelecek yıl HBK 7.54 × 18 F/K = 135.8 ve analist hedefi 175.8 (17 analist) × 0,9 = 158.2.",
+     "rank": 34,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %7 pahalı, temettü verimi ~%3.6."
+    },
+    {
+     "symbol": "RR.L",
+     "yahoo": "RR.L",
+     "currency": "GBX",
+     "fair": 1221,
+     "mos": 30,
+     "fairNote": "havacılık motoru. Düşük olan alındı: gelecek yıl HBK 50.87 (peni) × 24 F/K = 1221 ve analist hedefi 1717 (20 analist) × 0,9 = 1545.",
+     "rank": 35,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %9 pahalı."
+    },
+    {
+     "symbol": "TUPRS",
+     "currency": "TRY",
+     "fair": 322.3,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 40.02 × 10 F/K = 400.2 ve analist hedefi 379.2 (14 analist) × 0,85 = 322.3. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 36,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %3 pahalı, temettü verimi ~%4.1."
+    },
+    {
+     "symbol": "ARM",
+     "currency": "USD",
+     "fair": 154.7,
+     "mos": 30,
+     "fairNote": "çip tasarımı. Düşük olan alındı: gelecek yıl HBK 3.09 × 50 F/K = 154.7 ve analist hedefi 267.4 (41 analist) × 0,9 = 240.7.",
+     "rank": 37,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %11 pahalı."
+    },
+    {
+     "symbol": "688256.SS",
+     "yahoo": "688256.SS",
+     "currency": "CNY",
+     "fair": 951.9,
+     "mos": 40,
+     "fairNote": "YZ çipi, çok yüksek değerleme riski. Düşük olan alındı: gelecek yıl HBK 21.15 × 45 F/K = 951.9 ve analist hedefi 1622 (8 analist) × 0,9 = 1460.",
+     "rank": 38,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %12 pahalı. Fiyat düştü, pahalılık azaldı."
+    },
+    {
+     "symbol": "BEAM",
+     "currency": "USD",
+     "fair": 34.89,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 49.85 (13 analist) × 0,7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 40,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %27 iskontolu. Risto-cel orak hücre pivotal çalışması tüm hedefleri tuttu (10.11.2026); BLA başvurusu yakın."
+    },
+    {
+     "symbol": "ASTS",
+     "currency": "USD",
+     "fair": 38.98,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 55.68 (12 analist) × 0,7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 41,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %27 iskontolu. Uydu takvimi yine kaydı, borç 4,1 milyar $'a çıktı; bir yönetici Kasım'da hisse aldı."
+    },
+    {
+     "symbol": "MYCR.ST",
+     "yahoo": "MYCR.ST",
+     "currency": "SEK",
+     "fair": 256.1,
+     "mos": 30,
+     "fairNote": "elektronik ekipman. Düşük olan alındı: gelecek yıl HBK 11.64 × 22 F/K = 256.1 ve analist hedefi 325.5 (4 analist) × 0,9 = 292.9.",
+     "rank": 42,
+     "rankNote": "Kaliteli büyüme, kârlı, adil değere göre %16 pahalı, temettü verimi ~%1.1."
+    },
+    {
+     "symbol": "TECK",
+     "currency": "USD",
+     "fair": 49.59,
+     "mos": 30,
+     "fairNote": "madencilik. Düşük olan alındı: gelecek yıl HBK 5.67 × 12 F/K = 68.02 ve analist hedefi 55.10 (4 analist) × 0,9 = 49.59.",
+     "rank": 43,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %10 pahalı."
+    },
+    {
+     "symbol": "BHP",
+     "currency": "USD",
+     "fair": 60.0,
+     "mos": 30,
+     "fairNote": "madencilik. Düşük olan alındı: gelecek yıl HBK 5.00 × 12 F/K = 60.00 ve analist hedefi 79.36 (7 analist) × 0,9 = 71.42.",
+     "rank": 44,
+     "rankNote": "Kârlı ama döngüsel (emtia), adil değere göre %22 pahalı, temettü verimi ~%5.4."
+    },
+    {
+     "symbol": "MP",
+     "currency": "USD",
+     "fair": 45.15,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 64.50 (16 analist) × 0,7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 45,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %18 iskontolu. Q3 güçlü (gelir +%176, düz. FAVÖK +41 M$), nakit 1,34 milyar $; hisse zirvesinin ~%50 altında."
+    },
+    {
+     "symbol": "RKLB",
+     "currency": "USD",
+     "fair": 63.22,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 90.32 (22 analist) × 0,7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 46,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %14 iskontolu. Rekor sipariş birikimi 3,57 milyar $, Neutron 2027'ye kaydı, Iridium satın alması ve sulandırma."
+    },
+    {
+     "symbol": "LWLG",
+     "currency": "USD",
+     "fair": 3.6,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 6.00 (1 analist) × 0,6 (iyimserlik indirimi). Belirsizlik çok yüksek. Az analist; güvenilirliği düşük.",
+     "rank": 47,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %11 iskontolu. Seri üretim geliri en erken 2028'e kaydı; yeni sermaye artırımı olası."
+    },
+    {
+     "symbol": "POET",
+     "currency": "USD",
+     "fair": 4.53,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 7.55 (1 analist) × 0,6 (iyimserlik indirimi). Belirsizlik çok yüksek. Az analist; güvenilirliği düşük.",
+     "rank": 48,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %11 iskontolu. Nakit 774 M$, Lumilens 50 M$ siparişi; motor sevkiyatları 2027'ye kaydı."
+    },
+    {
+     "symbol": "KRDMD",
+     "currency": "TRY",
+     "fair": 36.31,
+     "mos": 40,
+     "fairNote": "Kârlılık belirsiz; analist ortalama hedefi 51.87 (6 analist) × 0,7. TL riski, marj %40.",
+     "rank": 49,
+     "rankNote": "BIST, kârlılık zayıf, adil değere göre %0 iskontolu."
+    },
+    {
+     "symbol": "JNJ",
+     "currency": "USD",
+     "fair": 185.7,
+     "mos": 20,
+     "fairNote": "ilaç. Düşük olan alındı: gelecek yıl HBK 11.61 × 16 F/K = 185.7 ve analist hedefi 279.8 (22 analist) × 0,9 = 251.9.",
+     "rank": 50,
+     "rankNote": "Defansif, kârlı, temettülü, adil değere göre %46 pahalı, temettü verimi ~%2.0."
+    },
+    {
+     "symbol": "ASELS",
+     "currency": "TRY",
+     "fair": 208.7,
+     "mos": 30,
+     "fairNote": "Düşük olan alındı: gelecek yıl HBK tahmini 20.87 × 10 F/K = 208.7 ve analist hedefi 468.6 (11 analist) × 0,85 = 398.3. TL ve enflasyon riski nedeniyle marj %30.",
+     "rank": 51,
+     "rankNote": "BIST, kârlı (TL ve kur riski), adil değere göre %58 pahalı."
+    },
+    {
+     "symbol": "MRNA",
+     "currency": "USD",
+     "fair": 114.6,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 163.7 (19 analist) × 0,7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 52,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %113 pahalı. Fiyat analist hedeflerinin çok üstünde."
+    },
+    {
+     "symbol": "DNA",
+     "currency": "USD",
+     "fair": 4.8,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 8.00 (2 analist) × 0,6 (iyimserlik indirimi). Belirsizlik çok yüksek. Az analist; güvenilirliği düşük.",
+     "rank": 53,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %57 pahalı. Gelir hâlâ düşüyor (Q3 −%6), zarar daralıyor."
+    }
+   ]
+  },
+  {
+   "id": "2026-12-yeni-aday",
+   "date": "2026-12-01",
+   "title": "Yeni yüksek potansiyel adayı: BlackSky",
+   "stocks": [
+    {
+     "symbol": "BKSY",
+     "yahoo": "BKSY",
+     "currency": "USD",
+     "fair": 25.51,
+     "mos": 50,
+     "fairNote": "Kâr yok/zayıf; analist ortalama hedefi 36.45 (9 analist) × 0,7 (iyimserlik indirimi). Belirsizlik çok yüksek.",
+     "rank": 39,
+     "rankNote": "Kâr etmiyor, spekülatif, adil değere göre %28 iskontolu. YENİ ADAY. Q3 geliri +%118, düz. FAVÖK pozitif, sipariş birikimi 355 M$; borç 220 M$.",
+     "name": "BlackSky Technology",
+     "note": "Uydu görüntüleme + YZ analitiği (ABD savunma/istihbarat). Q3 2026: gelir 42,8 M$ (+%118), düz. FAVÖK 12,8 M$, sipariş birikimi 355 M$, nakit 231 M$ / borç 220 M$. 2026 gelir hedefi 140–150 M$. Yüksek potansiyel listesine yeni aday."
+    }
+   ]
   }
  ]
 }
