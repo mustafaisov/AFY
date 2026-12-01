@@ -22,24 +22,35 @@ def to_float(v):
         return 0.0
 
 
+def fetch_day(cr, day):
+    df = cr.fetch(start=day.isoformat(), end=day.isoformat(), kind="YAT", columns=["code", "date", "price", "title"])
+    return df if df is not None and not df.empty else None
+
+
 def main():
-    today = dt.date.today()
-    start = (today - dt.timedelta(days=10)).isoformat()
-    df = Crawler().fetch(start=start, end=today.isoformat(), kind="YAT", columns=["code", "date", "price", "title"])
-    if df is None or df.empty:
+    cr = Crawler()
+    days, d = [], dt.date.today()
+    while len(days) < 2 and d > dt.date.today() - dt.timedelta(days=12):   # son iki işlem günü
+        if d.weekday() < 5:
+            try:
+                df = fetch_day(cr, d)
+                if df is not None:
+                    days.append(df); print(d, len(df), "satır")
+            except Exception as e:
+                print(d, "hata:", e, file=sys.stderr)
+        d -= dt.timedelta(days=1)
+    if not days:
         print("TEFAS verisi alınamadı", file=sys.stderr)
         sys.exit(0 if OUT.exists() else 1)
-    df = df.sort_values(["code", "date"])
+    prev = {str(r["code"]).upper(): to_float(r["price"]) for _, r in days[1].iterrows()} if len(days) > 1 else {}
     funds = {}
-    for code, g in df.groupby("code"):
-        g = g[g["price"].map(to_float) > 0]
-        if g.empty:
+    for _, r in days[0].iterrows():
+        p = to_float(r["price"])
+        if p <= 0:
             continue
-        last = g.iloc[-1]
-        p = to_float(last["price"])
-        prev = to_float(g.iloc[-2]["price"]) if len(g) > 1 else p
-        funds[str(code).upper()] = {"n": str(last.get("title", "") or ""), "p": round(p, 6),
-                                    "c": round((p / prev - 1) * 100, 2) if prev else 0, "d": str(last["date"])[:10]}
+        code = str(r["code"]).upper(); pv = prev.get(code) or p
+        funds[code] = {"n": str(r.get("title", "") or ""), "p": round(p, 6),
+                       "c": round((p / pv - 1) * 100, 2) if pv else 0, "d": str(r["date"])[:10]}
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=3)))
     OUT.write_text(json.dumps({"updated": now.strftime("%Y-%m-%d %H:%M"), "count": len(funds), "funds": dict(sorted(funds.items()))},
                               ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

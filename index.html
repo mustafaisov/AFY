@@ -96,11 +96,12 @@ ol{margin:6px 0 0;padding-left:20px;line-height:1.8}
 'use strict';
 // ---------- Yardımcılar ----------
 const KEY = 'aileFinans_v1';
-const APP_VERSION = '1.16.0';
+const APP_VERSION = '1.17.0';
 const AYLAR = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 const CURS = [['TRY','TL'],['EUR','Euro'],['USD','Dolar']];
-const CURS_A = [...CURS, ['GAU','Gram altın']];
-const ATYPES = ['Nakit/Banka','Döviz','Altın','Hisse/Fon','Gayrimenkul','Araç','Diğer','Borç'];
+const CURS_A = [...CURS, ['GAU','Gram altın'], ['GAG','Gram gümüş'], ['GPT','Gram platin'], ['GPD','Gram paladyum']];
+const METALS=['GAU','GAG','GPT','GPD'];
+const ATYPES = ['Nakit/Banka','Döviz','Altın','Değerli metal','Yatırım fonu','Hisse/Fon','Gayrimenkul','Araç','Diğer','Borç'];
 const NON_FIN = ['Gayrimenkul','Araç'];
 const DEBT_CAT = 'Kredi/Borç ödemesi', BES_CAT = 'BES katkısı', INS_CAT = 'Hayat sigortası primi', OINS_CAT = 'Sigorta (sağlık, DASK, konut)';
 const OINS_TYPES = ['Sağlık','DASK','Konut','Kasko','Trafik','Seyahat','Diğer'];
@@ -131,7 +132,7 @@ function num(v){ const n=parseFloat(v); return isNaN(n)?0:n; }
 const SYM={TRY:'₺',EUR:'€',USD:'$',GBP:'£',GBX:'p',SEK:'kr',CNY:'¥'};
 function money2(v,cur='TRY'){ return nf2.format(v)+' '+(SYM[cur]||cur); }
 function money(v,cur='TRY'){
-  if(cur==='GAU') return nf2.format(v)+' gr';
+  if(METALS.includes(cur)) return nf2.format(v)+' gr';
   const sym=SYM[cur]||cur;
   return nf.format(Math.round(v))+' '+sym;
 }
@@ -150,7 +151,7 @@ function defaults(){
       members:['Ben','Eşim'],
       expenseCats:['Market','Faturalar','Kira/Aidat','Ulaşım/Araç','Eğitim','Sağlık','Giyim','Yeme-İçme','Eğlence','Tatil','Kredi/Borç ödemesi','Diğer'],
       incomeCats:['Maaş','Ticari gelir','Kira geliri','Temettü','Faiz','Diğer'],
-      rates:{EUR:0,USD:0,GAU:0,GBP:0,SEK:0,CNY:0}, avKey:'', dismissed:[], pushedLists:[], ratesDate:'', ratesSourceDate:'', autoRates:true, lastBackup:''
+      rates:{EUR:0,USD:0,GAU:0,GBP:0,SEK:0,CNY:0,GAG:0,GPT:0,GPD:0}, avKey:'', dismissed:[], pushedLists:[], ratesDate:'', ratesSourceDate:'', autoRates:true, lastBackup:''
     },
     transactions:[], budgets:{}, assets:[], goals:[], bes:[], policies:[], stocks:[], insurances:[], dues:[], plans:[], decisions:[], crypto:[],
     retirement:{age:48,retireAge:58,lifeTo:90,monthlyNeed:5000,current:0,monthly:0,realReturn:3.5,wr:3.5,lump:0}
@@ -465,7 +466,7 @@ async function fetchRates(manual){
   let res=null, err='';
   for(const u of RATE_URLS){
     try { const d=await getJSON(u), e=d.eur;
-      if(e && e.try>1 && e.usd>0){ res={EUR:e.try, USD:e.try/e.usd, GBP:e.gbp>0?e.try/e.gbp:0, SEK:e.sek>0?e.try/e.sek:0, CNY:e.cny>0?e.try/e.cny:0, GAU:e.xau>0?e.try/e.xau/OZ:0, date:d.date}; break; }
+      if(e && e.try>1 && e.usd>0){ res={EUR:e.try, USD:e.try/e.usd, GBP:e.gbp>0?e.try/e.gbp:0, SEK:e.sek>0?e.try/e.sek:0, CNY:e.cny>0?e.try/e.cny:0, GAU:e.xau>0?e.try/e.xau/OZ:0, GAG:e.xag>0?e.try/e.xag/OZ:0, GPT:e.xpt>0?e.try/e.xpt/OZ:0, GPD:e.xpd>0?e.try/e.xpd/OZ:0, date:d.date}; break; }
     } catch(x){ err=x.name==='AbortError'?'zaman aşımı':x.message; }
   }
   if(!res){
@@ -476,7 +477,7 @@ async function fetchRates(manual){
   ratesBusy=false;
   if(res){
     const r=S.settings.rates;
-    r.EUR=+res.EUR.toFixed(4); r.USD=+res.USD.toFixed(4); if(res.GBP>0) r.GBP=+res.GBP.toFixed(4); if(res.SEK>0) r.SEK=+res.SEK.toFixed(4); if(res.CNY>0) r.CNY=+res.CNY.toFixed(4); if(res.GAU>0) r.GAU=+res.GAU.toFixed(2);
+    r.EUR=+res.EUR.toFixed(4); r.USD=+res.USD.toFixed(4); if(res.GBP>0) r.GBP=+res.GBP.toFixed(4); if(res.SEK>0) r.SEK=+res.SEK.toFixed(4); if(res.CNY>0) r.CNY=+res.CNY.toFixed(4); for(const k of ['GAG','GPT','GPD']) if(res[k]>0) r[k]=+res[k].toFixed(2); if(res.GAU>0) r.GAU=+res.GAU.toFixed(2);
     S.settings.ratesDate=today(); S.settings.ratesSourceDate=res.date||'';
     ratesMsg='🌐 Kurlar güncellendi'+(res.date?' ('+fmtDate(res.date)+')':'')+(res.GAU>0?'':' · altın alınamadı');
     save();
@@ -507,7 +508,7 @@ function assetTRY(a){
   if(isInstDebt(a)) return toTRY(num(a.inst)*num(a.left), a.currency);
   return toTRY(num(a.qty)*(a.price===''||a.price==null?1:num(a.price)), a.currency);
 }
-function assetDivTRY(a){ return toTRY(num(a.qty)*num(a.div), a.currency==='GAU'?'TRY':a.currency); }
+function assetDivTRY(a){ return toTRY(num(a.qty)*num(a.div), METALS.includes(a.currency)||a.type==='Yatırım fonu'?'TRY':a.currency); }
 function worth(){
   let assets=0, debt=0, fin=0, div=0;
   for(const a of S.assets){
@@ -989,11 +990,12 @@ function vVarlik(){
       <button type="button" class="btn" onclick="fetchRates(true)">🌐 İnternetten güncelle</button></form>
     <p class="note">${S.settings.ratesDate?'Son güncelleme: <b>'+fmtDate(S.settings.ratesDate)+'</b>'+(S.settings.ratesSourceDate?' (kaynak verisi: '+fmtDate(S.settings.ratesSourceDate)+')':'')+'.':'Kurlar henüz alınmadı.'} <span id="ratesMsg">${esc(ratesMsg)}</span><br>
     ${S.settings.autoRates?'Kurlar program her gün ilk açıldığında internetten otomatik güncellenir.':'Otomatik güncelleme kapalı (Ayarlar).'} İstersen elle de değiştirebilirsin.
-    Altın fiyatı uluslararası ons fiyatından hesaplanan has (24 ayar) gram fiyatıdır; kuyumcu/Kapalıçarşı fiyatından biraz farklı olabilir. Tüm TL toplamları bu kurlarla hesaplanır.</p></div>`;
+    ${r.GAG||r.GPT?`Diğer metaller (gram): gümüş <b>${money2(r.GAG||0)}</b> · platin <b>${money2(r.GPT||0)}</b> · paladyum <b>${money2(r.GPD||0)}</b>. `:''}Metal fiyatları uluslararası ons fiyatından hesaplanan saf gram fiyatıdır; kuyumcu/Kapalıçarşı fiyatından biraz farklı olabilir. Tüm TL toplamları bu kurlarla hesaplanır.</p></div>`;
   h+=`<div class="card"><h3>${a?'Varlığı düzenle':'Varlık / borç ekle'}</h3>
     <form class="row" onsubmit="addAsset(event)">
       <label>Adı<input name="name" required value="${esc(a?a.name:'')}" placeholder="ör. Vadesiz hesap, X hissesi"></label>
-      <label>Tür<select name="type" onchange="document.getElementById('debtFields').style.display=this.value==='Borç'?'':'none';this.form.qty.required=this.value!=='Borç'">${opts(ATYPES,a?a.type:'Nakit/Banka')}</select></label>
+      <label>Tür<select name="type" onchange="assetTypeChg(this.form)">${opts(ATYPES,a?a.type:'Nakit/Banka')}</select></label>
+      <span id="fundFields" class="row" style="${a&&a.type==='Yatırım fonu'?'':'display:none'}"><label>Fon kodu (TEFAS)<input name="fund" value="${esc(a&&a.fund||'')}" placeholder="ör. AFT" style="width:110px" oninput="this.value=this.value.toUpperCase()" onchange="fundLookup(this.form)"></label></span>
       <label>Miktar / adet<input type="number" name="qty" step="any" min="0" ${a&&a.type==='Borç'?'':'required'} value="${a&&a.qty?a.qty:''}" style="width:110px"></label>
       <label>Birim fiyat<input type="number" name="price" step="any" min="0" value="${a&&a.price!==''&&a.price!=null?a.price:''}" placeholder="1" style="width:110px"></label>
       <label>Para birimi<select name="currency">${optsKV(CURS_A,a?a.currency:'TRY')}</select></label>
@@ -1007,7 +1009,7 @@ function vVarlik(){
       <button class="btn">${a?'Kaydet':'Ekle'}</button>
       ${a?'<button type="button" class="btn sec" onclick="editAsset=null;render()">Vazgeç</button>':''}
     </form>
-    <p class="note"><b>Nakit/döviz:</b> miktar = tutar, birim fiyat boş. <b>Altın:</b> miktar = gram, para birimi "Gram altın". <b>Hisse:</b> adet ve güncel fiyat; temettü hissenin para biriminde. <b>Borç:</b> kalan borç tutarı, toplamdan düşülür.</p></div>`;
+    <p class="note"><b>Nakit/döviz:</b> miktar = tutar, birim fiyat boş. <b>Altın / değerli metal:</b> miktar = gram, para birimi "Gram altın/gümüş/platin/paladyum", fiyat otomatik. <b>Yatırım fonu:</b> TEFAS fon kodu ve pay adedi; fiyat her iş günü otomatik. <b>Yabancı ETF'ler</b> (ör. VWRP, COPX) Hisseler sekmesine eklenir. <b>Hisse:</b> adet ve güncel fiyat; temettü hissenin para biriminde. <b>Borç:</b> kalan borç tutarı, toplamdan düşülür.</p></div>`;
   if(!S.assets.length) return h+`<p class="note">Henüz varlık eklenmedi.</p>`;
   const w=worth(), list=S.assets.slice().sort((x,y)=>ATYPES.indexOf(x.type)-ATYPES.indexOf(y.type));
   h+=`<div class="grid">${stat('Toplam varlık',money(w.assets))}${stat('Borçlar',money(w.debt),'neg')}${stat('Net servet',money(w.net)+(eur?`<div class="note">≈ ${money(w.net/eur,'EUR')}</div>`:''),w.net>=0?'pos':'neg')}${stat('Finansal varlıklar (net)',money(w.fin)+'<div class="note">Gayrimenkul ve araç hariç'+(w.bes||w.ins||w.stk?', hisse/BES/sigorta dahil':'')+'</div>')}</div>`;
@@ -1015,7 +1017,7 @@ function vVarlik(){
   if(extra.length) h+=`<p class="note">Toplamlara ${extra.join(', ')} dahildir.</p>`;
   h+=`<div class="card"><div class="scroll"><table><tr><th>Adı</th><th>Tür</th><th class="num">Miktar</th><th class="num">Değer (TL)</th>${eur?'<th class="num">Değer (€)</th>':''}<th class="num">Yıllık temettü</th><th class="num">Pay</th><th></th></tr>`+
     list.map(x=>{ const v=assetTRY(x), d=assetDivTRY(x), debt=x.type==='Borç';
-      return `<tr><td>${esc(x.name)}</td><td>${esc(x.type)}</td><td class="num">${isInstDebt(x)?(num(x.left)>0?`${nf.format(num(x.left))} taksit × ${money(num(x.inst),x.currency)}<div class="note">her ayın ${num(x.day)||1}'i</div>`:'<span class="pos">Bitti 🎉</span>'):''}${isInstDebt(x)?'':x.price!==''&&x.price!=null&&num(x.price)!==1?`${nf2.format(num(x.qty))} adet<div class="note">× ${money(num(x.price),x.currency).replace(/^(\S+)/,()=>nf2.format(num(x.price)))}</div>`:money(num(x.qty),x.currency)}</td>
+      return `<tr><td>${esc(x.name)}${x.fund?`<div class="note">${esc(x.fund)}${x.priceDate?' · fiyat '+fmtDate(x.priceDate):''}</div>`:''}</td><td>${esc(x.type)}</td><td class="num">${isInstDebt(x)?(num(x.left)>0?`${nf.format(num(x.left))} taksit × ${money(num(x.inst),x.currency)}<div class="note">her ayın ${num(x.day)||1}'i</div>`:'<span class="pos">Bitti 🎉</span>'):''}${isInstDebt(x)?'':x.price!==''&&x.price!=null&&num(x.price)!==1?`${nf2.format(num(x.qty))} adet<div class="note">× ${money(num(x.price),x.currency).replace(/^(\S+)/,()=>nf2.format(num(x.price)))}</div>`:money(num(x.qty),x.currency)}</td>
         <td class="num ${debt?'neg':''}">${debt?'−':''}${money(v)}</td>${eur?`<td class="num ${debt?'neg':''}">${debt?'−':''}${money(v/eur,'EUR')}</td>`:''}
         <td class="num">${d?money(d):''}</td><td class="num note">${!debt&&w.assets?'%'+nf.format(v/w.assets*100):''}</td>
         <td class="num"><button class="link" onclick="editAssetFn('${x.id}')">düzenle</button><button class="link del" onclick="delAsset('${x.id}')">sil</button></td></tr>`; }).join('')+
@@ -1024,8 +1026,27 @@ function vVarlik(){
 }
 function saveRates(ev){
   ev.preventDefault(); const f=ev.target;
-  S.settings.rates={EUR:num(f.EUR.value),USD:num(f.USD.value),GBP:num(f.GBP.value),GAU:num(f.GAU.value)};
+  S.settings.rates={...S.settings.rates, EUR:num(f.EUR.value),USD:num(f.USD.value),GBP:num(f.GBP.value),GAU:num(f.GAU.value)};
   S.settings.ratesDate=today(); save(); render();
+}
+function assetTypeChg(f){
+  const t=f.type.value; document.getElementById('debtFields').style.display=t==='Borç'?'':'none'; f.qty.required=t!=='Borç';
+  document.getElementById('fundFields').style.display=t==='Yatırım fonu'?'':'none';
+  if(t==='Altın') f.currency.value='GAU'; else if(t==='Değerli metal' && !METALS.includes(f.currency.value)) f.currency.value='GAG'; else if(t==='Yatırım fonu') f.currency.value='TRY';
+}
+// ---- TEFAS yatırım fonları: GitHub Actions'ın her iş günü güncellediği prices/tefas.json ----
+let TEFAS=null;
+async function loadTefas(force){ if(TEFAS && !force) return TEFAS; try { TEFAS=await getJSON('prices/tefas.json?t='+Date.now()); } catch(e){} return TEFAS; }
+async function fundLookup(f){
+  const code=f.fund.value.trim().toUpperCase(); if(!code) return; const T=await loadTefas(); const q=T&&T.funds[code];
+  if(!q){ alert(code+' kodlu fon TEFAS listesinde bulunamadı. Kodu kontrol et (ör. AFT, TCD, YAY).'); return; }
+  if(!f.name.value) f.name.value=q.n; f.price.value=q.p; f.currency.value='TRY';
+}
+async function updateFundPrices(){
+  const L=S.assets.filter(a=>a.type==='Yatırım fonu' && a.fund); if(!L.length) return;
+  const T=await loadTefas(); if(!T) return; let n=0;
+  for(const a of L){ const q=T.funds[String(a.fund).toUpperCase()]; if(q && q.p>0 && (a.price!==q.p)){ a.price=q.p; a.priceDate=q.d; n++; } }
+  if(n){ save(); if(!formDirty()) render(); }
 }
 function addAsset(ev){
   ev.preventDefault(); const f=ev.target;
@@ -1037,7 +1058,8 @@ function addAsset(ev){
   const old=editAsset?S.assets.find(a=>a.id===editAsset):null;
   const x={id:editAsset||uid(), name:f.name.value.trim(), type:f.type.value, qty:num(f.qty.value),
            price:f.price.value===''?'':num(f.price.value), currency:f.currency.value, div:num(f.div.value),
-           inst, left, day, lastPosted:old&&old.lastPosted&&inst>0?old.lastPosted:''};
+           inst, left, day, lastPosted:old&&old.lastPosted&&inst>0?old.lastPosted:'', fund:f.type.value==='Yatırım fonu'?f.fund.value.trim().toUpperCase():''};
+  if(x.type==='Yatırım fonu' && !x.fund){ alert('TEFAS fon kodunu gir (ör. AFT); fiyat her gün otomatik güncellenir.'); return; }
   if(inst>0 && !x.lastPosted) initRecurring(x, inst, x.currency, x.name+' taksiti', DEBT_CAT, 'Kalan taksit sayısını');
   if(editAsset){ const i=S.assets.findIndex(a=>a.id===editAsset); if(i>=0) S.assets[i]=x; else S.assets.push(x); editAsset=null; }
   else S.assets.push(x);
@@ -1880,7 +1902,7 @@ function planData(){
   let cash=0, gold=0, fx=0, trEq=0, fEq=0;
   for(const a of S.assets){ const v=assetTRY(a);
     if(a.type==='Nakit/Banka'){ if(a.currency==='TRY') cash+=v; else fx+=v; }
-    else if(a.type==='Döviz') fx+=v; else if(a.type==='Altın') gold+=v;
+    else if(a.type==='Döviz') fx+=v; else if(a.type==='Altın'||a.type==='Değerli metal') gold+=v; else if(a.type==='Yatırım fonu') trEq+=v;
     else if(a.type==='Hisse/Fon'){ if(a.currency==='TRY') trEq+=v; else fEq+=v; } }
   for(const x of S.stocks){ if(num(x.shares)>0){ const v=stockCalc(x).valTRY; if(x.currency==='TRY') trEq+=v; else fEq+=v; } }
   // 1) Acil durum fonu: gelir ne kadar dalgalıysa o kadar büyük
@@ -2226,6 +2248,7 @@ function boot(){
   if(S.settings.autoRates && S.settings.ratesDate!==today()) fetchRates(false);
   setTimeout(pullWatchlists,800);
   if((S.crypto||[]).length) setTimeout(()=>fetchCrypto(false),2000);
+  setTimeout(updateFundPrices,1200);
   if(S.stocks.some(x=>x.priceDate!==today())) setTimeout(()=>fetchPrices(false),1500);
   if(S.bes.some(b=>(b.funds||[]).length) && S.settings.fundsDate!==today()) setTimeout(()=>fetchFundPrices(false),800);
 }
