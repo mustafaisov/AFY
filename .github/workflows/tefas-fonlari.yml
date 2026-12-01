@@ -2,7 +2,7 @@ name: TEFAS yatırım fonu fiyatları
 
 on:
   schedule:
-    - cron: '43 16,19 * * 1-5'   # 19:43 ve 22:43 (TR)
+    - cron: '43 17 * * 1-5'   # 20:43 (TR)
   workflow_dispatch:
   push:
     paths:
@@ -18,14 +18,13 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install tefas-crawler==0.6.0
-      - run: python -c "import inspect,tefas.crawler as c;print(inspect.getsource(c))" | head -150
       - run: python scripts/tefas_yat.py
       - name: Değişiklik varsa kaydet
         run: |
