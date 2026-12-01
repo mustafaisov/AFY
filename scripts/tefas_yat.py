@@ -22,7 +22,46 @@ def to_float(v):
         return 0.0
 
 
+URL = "https://www.tefas.gov.tr/api/DB/BindHistoryInfo"
+
+
+def fetch_raw(day):
+    """TEFAS'ın kendi tablosunun kullandığı uç nokta; sayfalama ile tüm fonlar."""
+    import urllib.parse, urllib.request
+    rows, start, total = [], 0, None
+    ds = day.strftime("%d.%m.%Y")
+    while total is None or start < total:
+        body = urllib.parse.urlencode({"fontip": "YAT", "sfontur": "", "fonkod": "", "fongrup": "", "bastarih": ds, "bittarih": ds,
+                                       "fonturkod": "", "fonunvantip": "", "strperiod": "1,1,1,1,1,1,1", "islemdurum": "1",
+                                       "draw": "1", "start": str(start), "length": "500"}).encode()
+        req = urllib.request.Request(URL, data=body, headers={"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                                     "X-Requested-With": "XMLHttpRequest", "User-Agent": "Mozilla/5.0",
+                                     "Origin": "https://www.tefas.gov.tr", "Referer": "https://www.tefas.gov.tr/TarihselVeriler.aspx"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            d = json.load(r)
+        data = d.get("data") or []
+        total = int(d.get("recordsTotal") or len(data))
+        print(ds, "toplam", total, "bu sayfa", len(data), "start", start)
+        if not data:
+            break
+        rows += data; start += len(data)
+        if len(data) < 50 and start < total and len(rows) == start:   # sayfa boyutu sunucuda sabitse devam
+            pass
+    import pandas as pd
+    if not rows:
+        return None
+    df = pd.DataFrame(rows).rename(columns={"FONKODU": "code", "FIYAT": "price", "FONUNVAN": "title", "TARIH": "date"})
+    df["date"] = pd.to_datetime(df["date"].astype("int64"), unit="ms").dt.date.astype(str)
+    return df[["code", "date", "price", "title"]]
+
+
 def fetch_day(cr, day):
+    try:
+        df = fetch_raw(day)
+        if df is not None and len(df) > 60:
+            return df
+    except Exception as e:
+        print("doğrudan istek hatası:", e, file=sys.stderr)
     df = cr.fetch(start=day.isoformat(), end=day.isoformat(), kind="YAT", columns=["code", "date", "price", "title"])
     return df if df is not None and not df.empty else None
 
