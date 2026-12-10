@@ -96,7 +96,7 @@ ol{margin:6px 0 0;padding-left:20px;line-height:1.8}
 'use strict';
 // ---------- Yardımcılar ----------
 const KEY = 'aileFinans_v1';
-const APP_VERSION = '1.18.0';
+const APP_VERSION = '1.18.1';
 const AYLAR = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 const CURS = [['TRY','TL'],['EUR','Euro'],['USD','Dolar']];
 const CURS_A = [...CURS, ['GAU','Gram altın'], ['GAG','Gram gümüş'], ['GPT','Gram platin'], ['GPD','Gram paladyum']];
@@ -287,6 +287,10 @@ async function gPull(meta){
   let data, newRaw=null;
   try { data=JSON.parse(TD.decode(await aesDec(DK,d.data))); }
   catch(e){   // başka cihazda farklı anahtarla oluşturulmuş: buluttaki parolayla aç
+    if(SYNC.rev && localHasData()){
+      const c=await chooser('⚠️ Buluttaki veriler değişmiş','Buluttaki dosya başka bir cihazda, farklı bir parolayla yeniden oluşturulmuş. Bu cihazdaki verilerin korunması için genellikle "Bu cihazdakini buluta yükle" doğru seçimdir.',['Bu cihazdakini buluta yükle (önerilen)','Buluttakini al (o cihazın parolası sorulur)']);
+      if(c===0){ await gUpload(meta.id); return; }
+    }
     const pw=await askPassword('Buluttaki veriler başka bir cihazda oluşturulmuş. O cihazdaki Aile Finans parolanı gir:'); if(pw==null) throw new Error('İptal edildi.');
     try { newRaw=new Uint8Array(await aesDec(await pwKey(pw,b64d(d.pw.salt)),d.pw)); } catch(e2){ throw new Error('Parola yanlış.'); }
     data=JSON.parse(TD.decode(await aesDec(await importAes(newRaw),d.data)));
@@ -313,6 +317,7 @@ async function syncNow(manual){
   syncBusy=true; syncMsg='☁️ Eşitleniyor…'; updateStatus();
   try {
     const meta=await gFind();
+    if(!meta && !SYNC.rev && !localHasData()){ syncMsg='☁️ Bulutta henüz veri yok: önce verilerinin olduğu cihazda bağlan'; syncBusy=false; updateStatus(); if(manual) alert(syncMsg+', sonra bu cihazda "Şimdi eşitle"ye bas.'); if(tab==='ayar') render(); return; }
     if(!meta) await gUpload(null);
     else if(meta.modifiedTime!==SYNC.rev){
       if(!SYNC.rev && localHasData()){
