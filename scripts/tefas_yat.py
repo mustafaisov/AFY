@@ -9,6 +9,7 @@ import datetime as dt
 import json
 import pathlib
 import sys
+import time
 
 from tefas import Crawler
 
@@ -25,10 +26,19 @@ def to_float(v):
 
 def main():
     today = dt.date.today()
-    df = Crawler(fund_limit=5000).fetch(start=(today - dt.timedelta(days=7)).isoformat(), end=today.isoformat(),
-                                        kind="YAT", columns=["code", "date", "price", "title"])
+    df = None
+    for attempt in range(1, 4):   # TEFAS sunucusu bazen bağlantıyı kesiyor: 3 kez dene
+        try:
+            df = Crawler(fund_limit=5000).fetch(start=(today - dt.timedelta(days=7)).isoformat(), end=today.isoformat(),
+                                                kind="YAT", columns=["code", "date", "price", "title"])
+            if df is not None and not df.empty:
+                break
+        except Exception as e:
+            print(f"Deneme {attempt}: TEFAS bağlantı hatası: {e}", file=sys.stderr)
+        time.sleep(90 * attempt)
     if df is None or df.empty:
-        print("TEFAS verisi alınamadı", file=sys.stderr)
+        # Eski fiyatlar dosyada kalır; program son başarılı tarihi gösterir. Görevi başarısız sayma (gereksiz e-posta gitmesin).
+        print("TEFAS verisi bu sefer alınamadı; önceki fiyatlar korunuyor.", file=sys.stderr)
         sys.exit(0 if OUT.exists() else 1)
     df = df.sort_values(["code", "date"])
     funds = {}
