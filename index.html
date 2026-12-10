@@ -96,7 +96,7 @@ ol{margin:6px 0 0;padding-left:20px;line-height:1.8}
 'use strict';
 // ---------- Yardımcılar ----------
 const KEY = 'aileFinans_v1';
-const APP_VERSION = '1.17.0';
+const APP_VERSION = '1.18.0';
 const AYLAR = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 const CURS = [['TRY','TL'],['EUR','Euro'],['USD','Dolar']];
 const CURS_A = [...CURS, ['GAU','Gram altın'], ['GAG','Gram gümüş'], ['GPT','Gram platin'], ['GPD','Gram paladyum']];
@@ -193,6 +193,7 @@ function save(){
   storeChain = storeChain.then(()=>writeStore(json,key,lock)).then(()=>{ lastSave=new Date(); updateStatus(); })
     .catch(e=>alert('Veriler tarayıcıya kaydedilemedi: '+e.message+'\nLütfen Ayarlar sekmesinden yedek alın.'));
   if(fileHandle){ writeChain = writeChain.then(()=>writeFile(json,key,lock)); }
+  if(SYNC.on && !syncQuiet){ SYNC.dirty=true; syncStore(); scheduleSync(); }
   updateStatus();
 }
 async function writeStore(json,key,lock){
@@ -235,6 +236,115 @@ async function readExport(text){
   }
   if(!validData(d)) throw new Error('Bu dosya Aile Finans verisi değil.');
   return d;
+}
+
+// ---- Google Drive eşitleme: şifreli veri kullanıcının kendi Drive'ında, programa özel gizli klasörde (appDataFolder) ----
+const GCLIENT='590530839634-qvps8ta066g578cdu3tj3fqoqk9j1n3m.apps.googleusercontent.com', GSCOPE='https://www.googleapis.com/auth/drive.appdata';
+const SYNC_KEY='aileFinans_sync', GFILE='aile-finans.json', GAPI='https://www.googleapis.com/';
+let SYNC={}; try { SYNC=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}')||{}; } catch(e){ SYNC={}; }
+let syncQuiet=false, syncTimer=null, syncBusy=false, syncMsg='';
+function syncStore(){ try { localStorage.setItem(SYNC_KEY, JSON.stringify(SYNC)); } catch(e){} }
+function gRedirect(){ return location.origin+location.pathname.replace(/index\.html$/,''); }
+function gToken(){ try { const t=JSON.parse(sessionStorage.getItem('afy_gtok')||'null'); return t && t.exp>Date.now()+60000 ? t.tok : null; } catch(e){ return null; } }
+// Google girişinden dönüşte adres çubuğundaki belirteci al (kilit ekranından önce)
+(function(){
+  if(!location.hash || location.hash.indexOf('access_token=')<0) return;
+  const q=new URLSearchParams(location.hash.slice(1)), st=sessionStorage.getItem('afy_gstate');
+  history.replaceState(null,'',location.pathname+location.search);
+  if(!st || q.get('state')!==st){ syncMsg='⚠️ Google girişi doğrulanamadı'; return; }
+  sessionStorage.removeItem('afy_gstate');
+  sessionStorage.setItem('afy_gtok', JSON.stringify({tok:q.get('access_token'), exp:Date.now()+(+q.get('expires_in')||3600)*1000}));
+})();
+(function(){ if(location.hash.indexOf('error=')>=0){ syncMsg='⚠️ Google bağlantısına izin verilmedi'; history.replaceState(null,'',location.pathname+location.search); } })();
+async function gLogin(first){
+  if(!LOCK){ alert('Bulut eşitleme için önce Ayarlar\'dan parola kilidini aç: verilerin Drive\'a şifreli gider.'); return; }
+  const st=b64e(rnd(16)); sessionStorage.setItem('afy_gstate',st);
+  if(S && DK){ save(); await storeChain; }
+  const p={client_id:GCLIENT, redirect_uri:gRedirect(), response_type:'token', scope:GSCOPE, include_granted_scopes:'true', state:st};
+  if(first) p.prompt='consent select_account';
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams(p);
+}
+async function gFetch(path,opt){
+  const t=gToken(); if(!t) throw new Error('NOAUTH');
+  const r=await fetch(GAPI+path,{...(opt||{}), headers:{...((opt&&opt.headers)||{}), Authorization:'Bearer '+t}});
+  if(r.status===401){ sessionStorage.removeItem('afy_gtok'); throw new Error('NOAUTH'); }
+  if(!r.ok) throw new Error('Drive hatası '+r.status);
+  return r;
+}
+async function gFind(){ const d=await (await gFetch("drive/v3/files?spaces=appDataFolder&fields=files(id,modifiedTime)&q="+encodeURIComponent("name='"+GFILE+"'"))).json(); return (d.files||[])[0]||null; }
+async function gUpload(id){
+  const o=await aesEnc(DK,TE.encode(JSON.stringify(S)));
+  const body=JSON.stringify({aileFinansEncrypted:1, v:1, sync:1, updatedAt:new Date().toISOString(), app:APP_VERSION, pw:LOCK.pw, data:o});
+  let r;
+  if(id) r=await gFetch('upload/drive/v3/files/'+id+'?uploadType=media&fields=id,modifiedTime',{method:'PATCH', headers:{'Content-Type':'application/json'}, body});
+  else { const b='afy'+Date.now(), meta=JSON.stringify({name:GFILE, parents:['appDataFolder']});
+    r=await gFetch('upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime',{method:'POST', headers:{'Content-Type':'multipart/related; boundary='+b},
+      body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`}); }
+  const m=await r.json(); SYNC.fileId=m.id; SYNC.rev=m.modifiedTime; SYNC.dirty=false; SYNC.last=new Date().toISOString(); syncStore();
+}
+async function gPull(meta){
+  const d=JSON.parse(await (await gFetch('drive/v3/files/'+meta.id+'?alt=media')).text());
+  let data, newRaw=null;
+  try { data=JSON.parse(TD.decode(await aesDec(DK,d.data))); }
+  catch(e){   // başka cihazda farklı anahtarla oluşturulmuş: buluttaki parolayla aç
+    const pw=await askPassword('Buluttaki veriler başka bir cihazda oluşturulmuş. O cihazdaki Aile Finans parolanı gir:'); if(pw==null) throw new Error('İptal edildi.');
+    try { newRaw=new Uint8Array(await aesDec(await pwKey(pw,b64d(d.pw.salt)),d.pw)); } catch(e2){ throw new Error('Parola yanlış.'); }
+    data=JSON.parse(TD.decode(await aesDec(await importAes(newRaw),d.data)));
+  }
+  if(!validData(data)) throw new Error('Buluttaki dosya geçersiz.');
+  if(newRaw){ DKraw=newRaw; DK=await importAes(newRaw); LOCK.pw=d.pw; const hadBio=!!LOCK.bio; delete LOCK.bio;
+    if(hadBio) setTimeout(()=>alert('Bu cihazın parolası artık diğer cihazınla aynı. Parmak izini Ayarlar > Güvenlik bölümünden yeniden eklemen gerekiyor.'),300); }
+  const keepDocs=new Map(); for(const o of [...S.policies,...S.insurances,...S.bes,...S.dues]) for(const x of o.docs||[]) keepDocs.set(x.id,x);
+  syncQuiet=true; try { loadData(data); save(); await storeChain; } finally { syncQuiet=false; }
+  SYNC.rev=meta.modifiedTime; SYNC.dirty=false; SYNC.last=new Date().toISOString(); syncStore();
+  render();
+}
+function chooser(title,msg,opts){
+  return new Promise(res=>{
+    const o=document.createElement('div'); o.id='overlay'; o.style.zIndex=110;
+    o.innerHTML=`<div class="card" style="max-width:440px"><h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="row" style="flex-direction:column;align-items:stretch;gap:8px">${opts.map((t,i)=>`<button class="btn ${i?'sec':''}" data-i="${i}">${esc(t)}</button>`).join('')}</div></div>`;
+    document.body.appendChild(o); o.querySelectorAll('button').forEach(b=>b.onclick=()=>{ o.remove(); res(+b.dataset.i); });
+  });
+}
+function localHasData(){ return S && (S.transactions.length+S.assets.length+S.bes.length+S.policies.length+S.stocks.length)>0; }
+async function syncNow(manual){
+  if(!SYNC.on || !S || !DK || syncBusy) return;
+  if(!gToken()){ syncMsg='☁️ Bulut bağlantısı bekliyor'; updateStatus(); if(manual) gLogin(); return; }
+  syncBusy=true; syncMsg='☁️ Eşitleniyor…'; updateStatus();
+  try {
+    const meta=await gFind();
+    if(!meta) await gUpload(null);
+    else if(meta.modifiedTime!==SYNC.rev){
+      if(!SYNC.rev && localHasData()){
+        const c=await chooser('☁️ Bulutta veriler var','Google Drive\'ında başka bir cihazdan kaydedilmiş Aile Finans verileri bulundu. Hangisini kullanalım?',['Buluttakini kullan (bu cihazdakiler silinir)','Bu cihazdakini buluta yükle (buluttakiler silinir)','Vazgeç, bağlantıyı kes']);
+        if(c===0) await gPull(meta); else if(c===1) await gUpload(meta.id); else { SYNC={}; syncStore(); syncMsg=''; syncBusy=false; render(); return; }
+      } else if(SYNC.dirty && SYNC.rev){
+        const c=await chooser('⚠️ İki cihazda farklı değişiklik','Başka bir cihaz buluta yeni veriler kaydetmiş, bu cihazda da henüz buluta gitmemiş değişiklikler var. Hangisi kalsın?',['Buluttakini al (bu cihazdaki son değişiklikler kaybolur)','Bu cihazdakini buluta yaz (diğer cihazın son değişiklikleri kaybolur)']);
+        if(c===0) await gPull(meta); else await gUpload(meta.id);
+      } else await gPull(meta);
+    } else if(SYNC.dirty) await gUpload(meta.id);
+    syncMsg='☁️ Eşitlendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+  } catch(e){ syncMsg = e.message==='NOAUTH' ? '☁️ Bulut bağlantısı bekliyor' : '⚠️ Eşitlenemedi: '+e.message; if(manual && e.message!=='NOAUTH') alert(syncMsg); }
+  syncBusy=false; updateStatus(); if(tab==='ayar' && !formDirty()) render();
+}
+function scheduleSync(){ clearTimeout(syncTimer); syncTimer=setTimeout(()=>syncNow(false),4000); }
+async function connectDrive(){
+  if(!LOCK){ alert('Önce parola kilidini aç: verilerin Google Drive\'a senin parolanla şifrelenmiş olarak gider.'); return; }
+  SYNC={on:true}; syncStore(); gLogin(true);
+}
+function disconnectDrive(){
+  if(!confirm('Bu cihazın Google Drive eşitlemesi kapatılsın mı? (Drive\'daki şifreli kopya silinmez; veriler bu cihazda kalır.)')) return;
+  SYNC={}; syncStore(); sessionStorage.removeItem('afy_gtok'); syncMsg=''; render();
+}
+function syncCard(){
+  let h=`<div class="card"><h3>☁️ Google Drive eşitleme (telefon + bilgisayar)</h3>`;
+  if(!LOCK) return h+`<p>Aynı verileri telefonda ve bilgisayarda görmek için verilerin senin Google Drive'ına <b>şifreli</b> kaydedilir. Bunun için önce yukarıdan <b>parola kilidini</b> aç.</p></div>`;
+  if(!SYNC.on) return h+`<p>Verilerin, senin parolanla şifrelenmiş olarak kendi Google Drive'ındaki gizli bir program klasörüne kaydedilir; diğer cihazında aynı Google hesabıyla bağlanınca aynı verileri görürsün. Google dahil kimse içeriği okuyamaz.</p>
+    <button class="btn" onclick="connectDrive()">Google Drive'a bağlan</button>
+    <p class="note">İlk bağlanan cihaz verilerini buluta yükler. Diğer cihazda bağlanınca "Buluttakini kullan" seçilir ve ilk cihazdaki parola sorulur. Ekli PDF'ler şimdilik eşitlenmez (yedekle taşınır).</p></div>`;
+  return h+`<p>${esc(syncMsg||'☁️ Bağlı')}${SYNC.last?` · son eşitleme ${new Date(SYNC.last).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:''}${SYNC.dirty?' · <b>buluta gitmemiş değişiklik var</b>':''}</p>
+    <div class="row"><button class="btn" onclick="syncNow(true)">${gToken()?'Şimdi eşitle':'Google ile bağlan ve eşitle'}</button><button class="btn sec" onclick="disconnectDrive()">Bu cihazda eşitlemeyi kapat</button></div>
+    <p class="note">Google bağlantısı güvenlik gereği yaklaşık 1 saat geçerlidir; süresi dolunca üstteki durum satırında "bağlan"a dokunman yeterli. Bağlı değilken yaptığın değişiklikler bu cihazda saklanır ve bağlanınca buluta gider.</p></div>`;
 }
 
 // ---- Kilit ekranı
@@ -441,6 +551,7 @@ function updateStatus(){
   if(ratesMsg) s+='<br>'+esc(ratesMsg);
   if(autoMsg) s+='<br>'+esc(autoMsg);
   if(typeof fundMsg!=='undefined' && fundMsg) s+='<br>'+esc(fundMsg);
+  if(SYNC.on) s+='<br>'+(syncMsg?esc(syncMsg):'☁️ Google Drive')+(!gToken()?' · <a href="#" style="color:#ffd58a" onclick="gLogin();return false">bağlan</a>':'');
   el.innerHTML=s;
   const rm=document.getElementById('ratesMsg'); if(rm) rm.textContent=ratesMsg;
 }
@@ -1187,6 +1298,7 @@ function addStock(ev){
 }
 // Claude'un GitHub'a koyduğu izleme listeleri (prices/izleme.json) bir kez, kendiliğinden eklenir
 async function pullWatchlists(){
+  if(!S.settings.claudeLists) return;
   let d; try { d=await getJSON('prices/izleme.json?t='+Date.now()); } catch(e){ return; }
   const done=S.settings.pushedLists||(S.settings.pushedLists=[]); let add=[], upd=0, addC=[];
   for(const L of (d.lists||[])){ if(!L.id || done.includes(L.id)) continue;
@@ -2134,7 +2246,9 @@ function lineChart(pts,retAge){
 const FS = 'showSaveFilePicker' in window;
 function vAyar(){
   const st=S.settings;
-  let h=`<h2>Ayarlar & Yedek</h2>`+securityCard()+`<div class="card"><h3>💾 Verilerin nerede?</h3>
+  let h=`<h2>Ayarlar & Yedek</h2>`+securityCard()+syncCard()+`<div class="card"><h3>🤖 Claude'un hazırladığı listeler</h3>
+    <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${S.settings.claudeLists?'checked':''} onchange="S.settings.claudeLists=this.checked;save();if(this.checked)pullWatchlists()"> Claude'un hazırladığı izleme listelerini, adil değerleri ve sıralamayı kendiliğinden al</label>
+    <p class="note">Bu listeler program sahibinin aylık hisse araştırmasından gelir; kişisel veri içermez. Kapalıyken izleme listen sadece senin eklediklerinden oluşur.</p></div>`+`<div class="card"><h3>💾 Verilerin nerede?</h3>
     <p>Verilerin otomatik olarak bu bilgisayardaki tarayıcının içinde saklanır; internete gönderilmez. Tarayıcı geçmişi/verileri temizlenirse silinebilir, bu yüzden aşağıdakilerden birini yap:</p>`;
   if(FS) h+=`<p><b>Önerilen:</b> Verileri bilgisayarında bir dosyaya bağla. Programı her açtığında "Kayıt dosyasını aç" de; sonra her değişiklik o dosyaya da otomatik yazılır.</p>
     <div class="row"><button class="btn" onclick="linkFile()">📄 Yeni kayıt dosyası oluştur</button><button class="btn sec" onclick="openFile()">📂 Kayıt dosyasını aç</button></div>
@@ -2243,8 +2357,14 @@ function resetAll(){
 window.addEventListener('beforeunload',e=>{ if(fileHandle && fileError){ e.preventDefault(); e.returnValue=''; } });
 let booted=false;
 function boot(){
+  if(S.settings.claudeLists===undefined) S.settings.claudeLists=(S.settings.pushedLists||[]).length>0;
   processRecurring(); render();
   if(booted) return; booted=true;
+  if(SYNC.on && gToken()) Promise.race([syncNow(false), new Promise(r=>setTimeout(r,8000))]).then(bootBackground);
+  else { if(SYNC.on){ syncMsg='☁️ Bulut bağlantısı bekliyor'; updateStatus(); } bootBackground(); }
+}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && SYNC.on && S && DK!==undefined && gToken() && !syncBusy) syncNow(false); });
+function bootBackground(){
   if(S.settings.autoRates && S.settings.ratesDate!==today()) fetchRates(false);
   setTimeout(pullWatchlists,800);
   if((S.crypto||[]).length) setTimeout(()=>fetchCrypto(false),2000);
