@@ -96,7 +96,7 @@ ol{margin:6px 0 0;padding-left:20px;line-height:1.8}
 'use strict';
 // ---------- Yardımcılar ----------
 const KEY = 'aileFinans_v1';
-const APP_VERSION = '1.18.1';
+const APP_VERSION = '1.19.0';
 const AYLAR = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 const CURS = [['TRY','TL'],['EUR','Euro'],['USD','Dolar']];
 const CURS_A = [...CURS, ['GAU','Gram altın'], ['GAG','Gram gümüş'], ['GPT','Gram platin'], ['GPD','Gram paladyum']];
@@ -151,7 +151,7 @@ function defaults(){
       members:['Ben','Eşim'],
       expenseCats:['Market','Faturalar','Kira/Aidat','Ulaşım/Araç','Eğitim','Sağlık','Giyim','Yeme-İçme','Eğlence','Tatil','Kredi/Borç ödemesi','Diğer'],
       incomeCats:['Maaş','Ticari gelir','Kira geliri','Temettü','Faiz','Diğer'],
-      rates:{EUR:0,USD:0,GAU:0,GBP:0,SEK:0,CNY:0,GAG:0,GPT:0,GPD:0}, avKey:'', dismissed:[], pushedLists:[], ratesDate:'', ratesSourceDate:'', autoRates:true, lastBackup:''
+      rates:{EUR:0,USD:0,GAU:0,GBP:0,SEK:0,CNY:0,GAG:0,GPT:0,GPD:0}, avKey:'', claudeKey:'', dismissed:[], pushedLists:[], ratesDate:'', ratesSourceDate:'', autoRates:true, lastBackup:''
     },
     transactions:[], budgets:{}, assets:[], goals:[], bes:[], policies:[], stocks:[], insurances:[], dues:[], plans:[], decisions:[], crypto:[],
     retirement:{age:48,retireAge:58,lifeTo:90,monthlyNeed:5000,current:0,monthly:0,realReturn:3.5,wr:3.5,lump:0}
@@ -1529,7 +1529,7 @@ function vBes(){
       ${e?'<button type="button" class="btn sec" onclick="editBes=null;render()">Vazgeç</button>':''}
     </form>
     <p class="note">Sözleşmeyi ekledikten sonra kartın içinden fonlarını (kendi birikimin ve devlet katkısı ayrı ayrı) ekle. Aylık katkı, ödeme günü gelince otomatik gider yazılır ve fonlardan pay alınır.</p>
-    <div class="row" style="margin-top:6px"><label class="btn sec" style="flex-direction:row;cursor:pointer;color:var(--accent);font-size:15px;background:var(--accent2);padding:8px 14px;border-radius:7px">📄 Claude'un hazırladığı BES dosyasını içe aktar<input type="file" accept=".json,application/json" style="display:none" onchange="importBes(this)"></label>
+    <div class="row" style="margin-top:6px"><label class="btn sec" style="flex-direction:row;cursor:pointer;color:var(--accent);font-size:15px;background:var(--accent2);padding:8px 14px;border-radius:7px">📄 Claude'un hazırladığı BES dosyasını içe aktar<input type="file" accept=".json,application/json" style="display:none" onchange="importBes(this)"></label>${aiBtn()}
     ${S.bes.some(b=>(b.funds||[]).length)?'<button class="btn" onclick="fetchFundPrices(true)">🌐 Fon fiyatlarını güncelle</button>':''}</div></div>`;
   if(!S.bes.length) return h+`<p class="note">Henüz BES sözleşmesi eklenmedi.</p>`+besInfo();
   let own=0, st=0, vest=0, mon=0;
@@ -1607,8 +1607,11 @@ async function importBes(inp){
   const file=inp.files[0]; inp.value=''; if(!file) return;
   let d; try { d=JSON.parse(await file.text()); } catch(e){ alert('Dosya okunamadı.'); return; }
   if(!d || d.type!=='aile-finans-bes' || !Array.isArray(d.contracts)){ alert('Bu dosya bir Aile Finans BES dosyası değil.'); return; }
+  await applyBesImport(d,true);
+}
+async function applyBesImport(d,ask){
   const lines=d.contracts.map(c=>`• ${c.name}${c.contractNo?' ('+c.contractNo+')':''}: ${(c.funds||[]).length} fon`);
-  if(!confirm('Şu BES bilgileri içe aktarılacak:\n\n'+lines.join('\n')+'\n\nAynı sözleşme programda varsa fonları ve pay adetleri dosyadakiyle değiştirilir. Devam?')) return;
+  if(ask && !confirm('Şu BES bilgileri içe aktarılacak:\n\n'+lines.join('\n')+'\n\nAynı sözleşme programda varsa fonları ve pay adetleri dosyadakiyle değiştirilir. Devam?')) return;
   let added=0, updated=0;
   for(const c of d.contracts){
     const norm=x=>String(x||'').toLocaleLowerCase('tr').replace(/\s+/g,'');   // 'THE100518692' = 'THE 100518692'
@@ -1628,6 +1631,7 @@ async function importBes(inp){
       if(b.monthly>0 && !b.lastPosted) initRecurring(b, b.monthly, 'TRY', b.name+' BES katkısı', BES_CAT, 'Fon pay adetlerini');
       S.bes.push(b); added++;
     }
+    if(c.docs && c.docs.length) await addDocsTo(b,c.docs);
   }
   processRecurring(); save(); render();
   alert(`✅ BES bilgileri aktarıldı: ${added} yeni, ${updated} güncellenen sözleşme.`);
@@ -1818,7 +1822,7 @@ function makeInstallments(total,count,first){
 function markHistory(i){ const cm=ym(today()); (i.installments||[]).forEach(x=>{ if(ym(x.date)<cm && !x.posted){ x.posted=true; x.hist=true; } }); }
 function addYears(d,k){ if(!d) return ''; const [y,m,dd]=d.split('-'); return (+y+k)+'-'+m+'-'+(m==='02'&&dd==='29'?'28':dd); }
 function importInsBtn(){
-  return `<div class="row" style="margin-top:8px"><label class="btn sec" style="flex-direction:row;cursor:pointer;color:var(--accent);font-size:15px;background:var(--accent2);padding:8px 14px;border-radius:7px">📄 Claude'un hazırladığı dosyayı içe aktar<input type="file" accept=".json,application/json" style="display:none" onchange="importIns(this)"></label></div>`;
+  return `<div class="row" style="margin-top:8px"><label class="btn sec" style="flex-direction:row;cursor:pointer;color:var(--accent);font-size:15px;background:var(--accent2);padding:8px 14px;border-radius:7px">📄 Claude'un hazırladığı dosyayı içe aktar<input type="file" accept=".json,application/json" style="display:none" onchange="importIns(this)"></label>${aiBtn()}</div>`;
 }
 function insForecast(){
   const ms=[]; let m=ym(today()); for(let k=0;k<12;k++){ ms.push(m); m=addMonths(m,1); }
@@ -1910,9 +1914,13 @@ async function importIns(inp){
   const file=inp.files[0]; inp.value=''; if(!file) return;
   let d; try { d=JSON.parse(await file.text()); } catch(e){ alert('Dosya okunamadı.'); return; }
   if(!d || d.type!=='aile-finans-sigorta'){ alert('Bu dosya bir Aile Finans dosyası değil.'); return; }
+  await applyInsImport(d,true);
+}
+const addDocsTo=async(o,docs)=>{ o.docs=o.docs||[]; for(const x of docs||[]){ if(o.docs.some(y=>y.name===x.name)) continue; const id=await storeDoc(x.name,x.type||'application/pdf',b64d(x.b64).buffer); o.docs.push({id,name:x.name,size:Math.round(x.b64.length*0.75),added:today()}); } };
+async function applyInsImport(d,ask){
   const life=d.life||[], other=d.other||[], dues=d.dues||[], ndocs=[...life,...other,...dues].reduce((s,c)=>s+(c.docs||[]).length,0);
   const lines=[...life.map(c=>`• Hayat: ${c.name}`), ...other.map(c=>`• ${c.type}: ${c.name} (${fmtDate(c.start)} – ${fmtDate(c.end)})`), ...dues.map(c=>`• ${c.kind}: ${c.name}`)];
-  if(!confirm(`Şu poliçeler içe aktarılacak (${ndocs} PDF ile):\n\n${lines.join('\n')}\n\nAynı poliçe programda varsa bilgileri güncellenir. Devam?`)) return;
+  if(ask && !confirm(`Şu poliçeler içe aktarılacak (${ndocs} PDF ile):\n\n${lines.join('\n')}\n\nAynı poliçe programda varsa bilgileri güncellenir. Devam?`)) return;
   const addDocs=async(o,docs)=>{ o.docs=o.docs||[]; for(const x of docs||[]){ if(o.docs.some(y=>y.name===x.name)) continue; const id=await storeDoc(x.name,x.type||'application/pdf',b64d(x.b64).buffer); o.docs.push({id,name:x.name,size:Math.round(x.b64.length*0.75),added:today()}); } };
   let added=0, updated=0;
   try {
@@ -1943,6 +1951,80 @@ async function importIns(inp){
   } catch(e){ alert('İçe aktarma sırasında hata: '+e.message); }
   processRecurring(); save(); render();
   alert(`✅ Aktarıldı: ${added} yeni, ${updated} güncellenen kayıt.`);
+}
+
+// ---- Yapay zekâ ile belgeden ekleme (Claude API; anahtar kullanıcının kendisinin, verisiyle birlikte şifreli saklanır) ----
+const AI_MODEL='claude-sonnet-5-5';
+function aiBtn(){ return `<label class="btn" style="flex-direction:row;cursor:pointer;padding:8px 14px">🤖 PDF / fotoğraftan ekle<input type="file" accept="application/pdf,image/*" multiple style="display:none" onchange="aiImport(this)"></label>`; }
+function fileB64(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=()=>rej(r.error); r.readAsDataURL(f); }); }
+async function shrinkImage(f){   // telefon fotoğraflarını API sınırının altına indir (en uzun kenar 2000 px, JPEG)
+  const url=URL.createObjectURL(f); try {
+    const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
+    const k=Math.min(1,2000/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c.toDataURL('image/jpeg',0.85).split(',')[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+function aiPrompt(){
+  return `Bugünün tarihi ${today()}. Kullanıcı Türkiye'de yaşayan bir aile; ekteki belge(ler) bir sigorta poliçesi, BES (bireysel emeklilik) sözleşmesi/hesap özeti, vergi (emlak vergisi, MTV) ya da aidat belgesi olabilir. Belgeyi oku ve SADECE aşağıdaki biçimde tek bir JSON nesnesi döndür (açıklama, markdown yok). Belgede olmayan bilgiyi uydurma: alanı boş bırak ya da hiç yazma; emin olmadığın şeyi "warnings" içine yaz. Tarihler YYYY-MM-DD, tutarlar sayı (nokta ondalık), para birimi TRY/USD/EUR/GBP.
+{
+ "summary": "Türkçe tek cümle: belge ne?",
+ "warnings": ["Türkçe kısa uyarılar"],
+ "life": [ {"name":"kısa ad: şirket kısa adı + ürün + sigortalının adı","company":"","policyNo":"","insured":"sigortalı ad soyad","currency":"","premium":tek_ödeme_tutarı,"freq":ödeme_aralığı_ay(1/3/6/12),"day":ödeme_günü,"start":"","end":"vade sonu","value":güncel_birikim_varsa,"coverage":vefat_teminatı,"expected":vade_sonu_beklenen_tutar_varsa,"note":"önemli şartlar, lehtar, ek teminatlar"} ],
+ "other": [ {"type":"${OINS_TYPES.join('|')}","name":"kısa ad","company":"","policyNo":"","insured":"","start":"","end":"","currency":"","total":toplam_prim,"installments":[{"date":"","amount":0}]} ],
+ "dues": [ {"kind":"${Object.keys(DUE_KINDS).join('|')}","name":"","asset":"ilgili gayrimenkul/araç","amounts":{"YYYY":yıllık_tutar},"day":aylık_ise_ödeme_günü} ],
+ "bes": [ {"name":"şirket kısa adı + sözleşme no (ör. THE 100518692)","contractNo":"","company":"","holder":"","start":"sisteme giriş","monthly":aylık_katkı,"day":ödeme_günü,"own":kendi_birikimi_TL,"state":devlet_katkısı_TL,"vestPct":hak_ediş_yüzdesi,"funds":[{"acct":"own|state","code":"fon kodu","name":"","units":pay_adedi,"amount":tutar_TL,"amountDate":"","alloc":dağılım_yüzdesi}]} ]
+}
+Kurallar: Hayat sigortası birikimli/risk poliçeleri "life"; sağlık, DASK, konut, kasko, trafik, seyahat "other" (taksitler belgede yazıyorsa installments'a tek tek yaz); vergi ve aidat "dues"; emeklilik "bes". Boş kategorileri boş dizi bırak.`;
+}
+async function aiCall(blocks){
+  const key=S.settings.claudeKey; if(!key) throw new Error('NOKEY');
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST', headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:AI_MODEL, max_tokens:8000, messages:[{role:'user', content:[...blocks,{type:'text',text:aiPrompt()}]}]})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){ const m=(j.error&&j.error.message)||('HTTP '+r.status);
+    throw new Error(r.status===401?'API anahtarı geçersiz. Ayarlar\'dan kontrol et.':r.status===429?'Çok sık istek; bir dakika sonra tekrar dene.':r.status===529||r.status===503?'Claude şu an yoğun; biraz sonra tekrar dene.':/credit|billing/i.test(m)?'Claude API hesabında bakiye yok: console.anthropic.com > Billing.':m); }
+  const t=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join(''), a=t.indexOf('{'), b=t.lastIndexOf('}');
+  if(a<0||b<a) throw new Error('Belgeden bilgi çıkarılamadı.');
+  return JSON.parse(t.slice(a,b+1));
+}
+async function aiImport(inp){
+  const files=[...inp.files]; inp.value=''; if(!files.length) return;
+  if(!S.settings.claudeKey){ alert('Belgeden otomatik ekleme için Ayarlar & Yedek sayfasına Claude API anahtarını gir.'); show('ayar'); return; }
+  const big=files.find(f=>f.type==='application/pdf' && f.size>25e6); if(big){ alert(big.name+' çok büyük (25 MB üstü).'); return; }
+  const o=document.createElement('div'); o.id='overlay'; o.innerHTML=`<div class="card" style="max-width:420px;text-align:center"><h3>🤖 Belge okunuyor…</h3><p class="note">${files.map(f=>esc(f.name)).join(', ')}<br>Bu işlem 10–60 saniye sürebilir.</p></div>`; document.body.appendChild(o);
+  let res, docs=[];
+  try {
+    const blocks=[];
+    for(const f of files){
+      if(f.type==='application/pdf'){ const b=await fileB64(f); blocks.push({type:'document',source:{type:'base64',media_type:'application/pdf',data:b}}); docs.push({name:f.name,type:'application/pdf',b64:b}); }
+      else { const b=await shrinkImage(f); blocks.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:b}}); docs.push({name:f.name.replace(/\.[^.]+$/,'')+'.jpg',type:'image/jpeg',b64:b}); }
+    }
+    res=await aiCall(blocks);
+  } catch(e){ o.remove(); alert(e.message==='NOKEY'?'Önce Ayarlar\'a Claude API anahtarını gir.':'Belge okunamadı: '+e.message); return; }
+  o.remove(); aiPreview(res,docs);
+}
+function aiPreview(r,docs){
+  const L=[]; (r.life||[]).forEach((x,i)=>L.push(['life',i,`🛡️ Hayat sigortası: ${x.name||''}`, [x.company, x.policyNo&&'No '+x.policyNo, x.premium&&money(num(x.premium),x.currency||'TRY')+(num(x.freq)>1?' / '+x.freq+' ay':' / ay'), x.start&&fmtDate(x.start)+' – '+fmtDate(x.end), x.coverage&&'teminat '+money(num(x.coverage),x.currency||'TRY')].filter(Boolean).join(' · ')]));
+  (r.other||[]).forEach((x,i)=>L.push(['other',i,`🏥 ${x.type||'Sigorta'}: ${x.name||''}`, [x.company, x.policyNo&&'No '+x.policyNo, x.start&&fmtDate(x.start)+' – '+fmtDate(x.end), x.total&&'toplam '+money(num(x.total),x.currency||'TRY'), (x.installments||[]).length&&x.installments.length+' taksit'].filter(Boolean).join(' · ')]));
+  (r.dues||[]).forEach((x,i)=>L.push(['dues',i,`🏛️ ${x.kind||''}: ${x.name||''}`, [x.asset, Object.entries(x.amounts||{}).map(([y,v])=>y+': '+money(num(v))).join(', ')].filter(Boolean).join(' · ')]));
+  (r.bes||[]).forEach((x,i)=>L.push(['bes',i,`🏦 BES: ${x.name||''}`, [x.company, x.monthly&&'aylık '+money(num(x.monthly)), (x.own||x.state)&&'birikim '+money(num(x.own)+num(x.state)), (x.funds||[]).length&&x.funds.length+' fon'].filter(Boolean).join(' · ')]));
+  const o=document.createElement('div'); o.id='overlay';
+  o.innerHTML=`<div class="card" style="max-width:640px;max-height:85vh;overflow:auto"><h3>🤖 Belgeden okunanlar</h3><p>${esc(r.summary||'')}</p>
+    ${(r.warnings||[]).length?`<div class="warn">${r.warnings.map(w=>'⚠️ '+esc(w)).join('<br>')}</div>`:''}
+    ${L.length?`<form>${L.map(([k,i,t,d])=>`<label style="flex-direction:row;gap:8px;align-items:flex-start;margin:8px 0"><input type="checkbox" checked data-k="${k}" data-i="${i}"><span><b>${esc(t)}</b><br><span class="note">${esc(d)}</span></span></label>`).join('')}
+    <p class="note">Belge, eklenen kaydın yanına PDF/fotoğraf olarak iliştirilir. Aynı poliçe/sözleşme programda varsa bilgileri güncellenir. Eklemeden sonra kartından kontrol edip düzeltebilirsin; yapay zekâ hata yapabilir.</p>
+    <div class="row"><button class="btn">Seçilenleri ekle</button><button type="button" class="btn sec">Vazgeç</button></div></form>`
+    :`<p>Bu belgede eklenecek bir poliçe, BES ya da vergi bilgisi bulunamadı.</p><button class="btn sec">Kapat</button>`}</div>`;
+  document.body.appendChild(o);
+  o.querySelectorAll('.btn.sec').forEach(b=>b.onclick=()=>o.remove());
+  const f=o.querySelector('form'); if(!f) return;
+  f.onsubmit=async e=>{ e.preventDefault();
+    const pick=k=>[...f.querySelectorAll(`input[data-k="${k}"]:checked`)].map(c=>({...r[k][+c.dataset.i], docs}));
+    o.remove();
+    const ins={type:'aile-finans-sigorta', life:pick('life'), other:pick('other'), dues:pick('dues')}, bes=pick('bes');
+    if(ins.life.length+ins.other.length+ins.dues.length) await applyInsImport(ins,false);
+    if(bes.length) await applyBesImport({type:'aile-finans-bes', contracts:bes},false);
+  };
 }
 
 // ---- Kripto: fiyatlar CoinGecko'dan (ücretsiz, anahtarsız), dolar bazında ----
@@ -2253,7 +2335,10 @@ function vAyar(){
   const st=S.settings;
   let h=`<h2>Ayarlar & Yedek</h2>`+securityCard()+syncCard()+`<div class="card"><h3>🤖 Claude'un hazırladığı listeler</h3>
     <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" ${S.settings.claudeLists?'checked':''} onchange="S.settings.claudeLists=this.checked;save();if(this.checked)pullWatchlists()"> Claude'un hazırladığı izleme listelerini, adil değerleri ve sıralamayı kendiliğinden al</label>
-    <p class="note">Bu listeler program sahibinin aylık hisse araştırmasından gelir; kişisel veri içermez. Kapalıyken izleme listen sadece senin eklediklerinden oluşur.</p></div>`+`<div class="card"><h3>💾 Verilerin nerede?</h3>
+    <p class="note">Bu listeler program sahibinin aylık hisse araştırmasından gelir; kişisel veri içermez. Kapalıyken izleme listen sadece senin eklediklerinden oluşur.</p></div>
+    <div class="card"><h3>🤖 Belgeden otomatik ekleme (Claude API)</h3>
+    <form class="row" onsubmit="event.preventDefault();S.settings.claudeKey=this.k.value.trim();save();render();alert(S.settings.claudeKey?'Anahtar kaydedildi.':'Anahtar silindi.')"><label style="flex:1;min-width:260px">Claude API anahtarı<input name="k" type="password" autocomplete="off" value="${esc(S.settings.claudeKey||'')}" placeholder="sk-ant-..."></label><button class="btn">Kaydet</button></form>
+    <p class="note">Sigorta poliçesi, BES hesap özeti, vergi/aidat belgesinin PDF'ini ya da fotoğrafını "🤖 PDF / fotoğraftan ekle" ile yüklediğinde Claude belgeyi okur ve kaydı senin onayınla ekler. Anahtarı <b>console.anthropic.com</b> adresinden alırsın (önceden bakiye yüklenir; belge başına birkaç sent). Anahtar verilerinle birlikte şifreli saklanır; belge doğrudan senin cihazından Anthropic'e gider, Anthropic API verilerini model eğitiminde kullanmaz.</p></div>`+`<div class="card"><h3>💾 Verilerin nerede?</h3>
     <p>Verilerin otomatik olarak bu bilgisayardaki tarayıcının içinde saklanır; internete gönderilmez. Tarayıcı geçmişi/verileri temizlenirse silinebilir, bu yüzden aşağıdakilerden birini yap:</p>`;
   if(FS) h+=`<p><b>Önerilen:</b> Verileri bilgisayarında bir dosyaya bağla. Programı her açtığında "Kayıt dosyasını aç" de; sonra her değişiklik o dosyaya da otomatik yazılır.</p>
     <div class="row"><button class="btn" onclick="linkFile()">📄 Yeni kayıt dosyası oluştur</button><button class="btn sec" onclick="openFile()">📂 Kayıt dosyasını aç</button></div>
