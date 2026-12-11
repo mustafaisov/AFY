@@ -137,7 +137,7 @@ ol{margin:6px 0 0;padding-left:20px;line-height:1.8}
 'use strict';
 // ---------- Yardımcılar ----------
 const KEY = 'aileFinans_v1';
-const APP_VERSION = '1.20.0';
+const APP_VERSION = '1.21.0';
 const AYLAR = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 const CURS = [['TRY','TL'],['EUR','Euro'],['USD','Dolar']];
 const CURS_A = [...CURS, ['GAU','Gram altın'], ['GAG','Gram gümüş'], ['GPT','Gram platin'], ['GPD','Gram paladyum']];
@@ -718,12 +718,14 @@ function processRecurring(){
       b.lastPosted=m; n++; m=nextMonth(m);
     }
   }
+  S.policies.forEach(polCalib);
   for(const p of S.policies){
     if(!(num(p.premium)>0) || !p.lastPosted) continue;
     const f=num(p.freq)||1; let m=addMonths(p.lastPosted,f), guard=0;
     while(m<=cur && guard++<240){
       const d=dueDate(m,p.day); if(d>t || (p.end && d>p.end)) break;
       addAuto(d,INS_CAT,p.premium,p.currency,p.name+' primi',p.id);
+      if(num(p.saveRate)>0){ p.value=+(num(p.value)+num(p.premium)*num(p.saveRate)/100).toFixed(2); p.valueEst=true; }
       p.lastPosted=m; n++; m=addMonths(m,f);
     }
   }
@@ -1697,6 +1699,13 @@ function initPolicy(p,silent){
     p.lastPosted=cur;
   } else p.lastPosted=addMonths(cur,-f);
 }
+// Birikime giden oran: girilmemişse bilinen birikim / ödenen toplam primden çıkarılır (kesinti ve getiriyi ortalama olarak içerir)
+function polRateFrom(p){ const paid=polPaidCount(p)*num(p.premium); return num(p.value)>0 && paid>0 ? Math.round(Math.min(100,num(p.value)/paid*100)) : 0; }
+function polCalib(p){
+  if(p.rop===undefined) p.rop=/\bROP\b|prim iade|ya[şs]am/i.test((p.name||'')+' '+(p.note||''));
+  if(p.saveRate===undefined || p.saveRate===null) p.saveRate=polRateFrom(p);
+}
+function polTotalCount(p){ if(!p.start||!p.end) return 0; return Math.max(0,Math.floor(monthDiff(ym(p.start),ym(p.end))/(num(p.freq)||1))); }
 function polPaidCount(p){ if(!p.start||!p.lastPosted) return 0; const f=num(p.freq)||1, k=monthDiff(ym(p.start),p.lastPosted); return k<0?0:Math.floor(k/f)+1; }
 function vSigorta(){
   const e=editPol?S.policies.find(x=>x.id===editPol):null, people=[...S.settings.members,'Çocuk','Diğer'];
@@ -1715,15 +1724,17 @@ function vSigorta(){
       <label>Güncel birikim<input type="number" name="value" step="any" min="0" value="${e?e.value:''}" style="width:130px"></label>
       <label>Vefat teminatı<input type="number" name="coverage" step="any" min="0" value="${e?e.coverage:''}" style="width:130px"></label>
       <label>Vade sonu beklenen birikim<input type="number" name="expected" step="any" min="0" value="${e&&e.expected?e.expected:''}" placeholder="isteğe bağlı" style="width:150px"></label>
+      <label>Primin birikime giden oranı %<input type="number" name="saveRate" step="any" min="0" max="150" value="${e&&e.saveRate!=null?e.saveRate:''}" placeholder="otomatik" style="width:150px"></label>
+      <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" name="rop" ${e&&e.rop?'checked':''}> Prim iadeli (vade sonunda ödenen primler geri gelir)</label>
       <button class="btn">${e?'Kaydet':'Ekle'}</button>
       ${e?'<button type="button" class="btn sec" onclick="editPol=null;render()">Vazgeç</button>':''}
     </form>
-    <p class="note">Tutarlar poliçenin para biriminde (TL, € veya $). Bilgileri poliçende ya da sigorta şirketinin uygulamasında bulabilirsin. Prim, ödeme günü gelince otomatik gider yazılır ve bütçede görünür. Birikim tutarı otomatik artmaz (şirket masraf ve getiri ekler); ara sıra şirketin uygulamasındaki güncel tutarı aşağıdan düzelt.</p>
+    <p class="note">Tutarlar poliçenin para biriminde (TL, € veya $). Bilgileri poliçende ya da sigorta şirketinin uygulamasında bulabilirsin. Prim, ödeme günü gelince otomatik gider yazılır ve bütçede görünür. <b>Birikim her prim ödemesinde "birikime giden oran" kadar artar ve tahmini olarak işaretlenir</b>; oranı boş bırakırsan program bilinen birikim ÷ ödenen primden hesaplar. Şirketin uygulamasındaki gerçek tutarı kartın altından girdiğinde tahmin onunla düzelir. Prim iadeli poliçelerde vade sonu alacağı ayrıca gösterilir ve net servete eklenmez.</p>
     ${importInsBtn()}</div>`;
   if(!S.policies.length) return h+`<p class="note">Henüz poliçe eklenmedi.</p>`;
-  let val=0, cov=0, mon=0;
-  S.policies.forEach(p=>{ val+=toTRY(p.value,p.currency); cov+=toTRY(p.coverage,p.currency); if(!(p.end && p.end<today())) mon+=toTRY(p.premium,p.currency)/(num(p.freq)||1); });
-  h+=`<div class="grid">${stat('Toplam birikim',money(val),'pos')}${stat('Toplam vefat teminatı',money(cov))}${stat('Aylık ortalama prim',money(mon)+'<div class="note">Yıllık ≈ '+money(mon*12)+'</div>')}</div>`;
+  let val=0, cov=0, mon=0, rop=0;
+  S.policies.forEach(p=>{ polCalib(p); if(p.rop) rop+=toTRY(polPaidCount(p)*num(p.premium),p.currency); val+=toTRY(p.value,p.currency); cov+=toTRY(p.coverage,p.currency); if(!(p.end && p.end<today())) mon+=toTRY(p.premium,p.currency)/(num(p.freq)||1); });
+  h+=`<div class="grid">${stat('Toplam birikim',money(val),'pos')}${stat('Toplam vefat teminatı',money(cov))}${stat('Aylık ortalama prim',money(mon)+'<div class="note">Yıllık ≈ '+money(mon*12)+'</div>')}${rop?stat('Prim iadesi alacağı (bugüne kadar ödenen)',money(rop)+'<div class="note">Vade sonunda alınır; net servete dahil değil</div>'):''}</div>`;
   h+=`<div class="grid">`+S.policies.map(p=>{
     const cur=p.currency, f=num(p.freq)||1, paid=polPaidCount(p)*num(p.premium);
     const left=p.end?monthsBetween(today(),p.end):null, ended=p.end && p.end<today();
@@ -1732,7 +1743,9 @@ function vSigorta(){
       <p class="note">${esc(p.company||'')}${p.company?' · ':''}${p.policyNo?'Poliçe '+esc(p.policyNo)+' · ':''}Sigortalı: ${esc(p.insured)}</p>
       ${p.note?`<p class="note" style="background:#f6f7f9;border-radius:6px;padding:6px 8px">ℹ️ ${esc(p.note)}</p>`:''}
       <table>
-        <tr><td>Güncel birikim</td><td class="num"><b>${money(num(p.value),cur)}</b>${cur!=='TRY'&&rate(cur)?`<div class="note">${money(toTRY(p.value,cur))}</div>`:''}</td></tr>
+        <tr><td>Güncel birikim${p.valueEst?' <span class="note">(tahmini)</span>':''}</td><td class="num"><b>${money(num(p.value),cur)}</b>${cur!=='TRY'&&rate(cur)?`<div class="note">${money(toTRY(p.value,cur))}</div>`:''}${p.valueDate?`<div class="note">gerçek değer girildi: ${fmtDate(p.valueDate)}</div>`:''}</td></tr>
+        <tr><td>Primin birikime giden oranı</td><td class="num">${num(p.saveRate)>0?'%'+nf.format(num(p.saveRate))+`<div class="note">her primde +${money(num(p.premium)*num(p.saveRate)/100,cur)}</div>`:'<span class="note">bilinmiyor: gerçek birikimi gir</span>'}</td></tr>
+        ${p.rop?`<tr><td>Prim iadesi alacağı <span class="note">(bugüne kadar)</span></td><td class="num">${money(paid,cur)}${!num(p.expected)&&polTotalCount(p)?`<div class="note">vade sonunda ${money(polTotalCount(p)*num(p.premium),cur)}</div>`:''}</td></tr>`:''}
         <tr><td>Vefat teminatı</td><td class="num">${money(num(p.coverage),cur)}</td></tr>
         <tr><td>Prim</td><td class="num">${money(num(p.premium),cur)} <span class="note">${FREQS.find(x=>x[0]===f)[1].toLowerCase()}</span></td></tr>
         <tr><td>Ödenen toplam prim (tahmini)</td><td class="num">${money(paid,cur)}</td></tr>
@@ -1750,14 +1763,17 @@ function addPol(ev){
   ev.preventDefault(); const f=ev.target, old=editPol?S.policies.find(x=>x.id===editPol):null;
   const p={...(old||{}), id:editPol||uid(), name:f.name.value.trim(), company:f.company.value.trim(), policyNo:f.policyNo.value.trim(), insured:f.insured.value, currency:f.currency.value,
            premium:num(f.premium.value), freq:+f.freq.value, day:Math.min(31,Math.max(1,Math.round(num(f.day.value))||1)),
-           start:f.start.value, end:f.end.value, value:num(f.value.value), coverage:num(f.coverage.value), expected:num(f.expected.value), lastPosted:''};
+           start:f.start.value, end:f.end.value, value:num(f.value.value), coverage:num(f.coverage.value), expected:num(f.expected.value), lastPosted:'',
+           rop:f.rop.checked, saveRate:f.saveRate.value===''?null:num(f.saveRate.value)};
+  if(old && num(old.value)!==p.value){ p.valueEst=false; p.valueDate=today(); }
+  p.rateSrc = f.saveRate.value!=='' && (!old || num(old.saveRate)!==p.saveRate) ? 'user' : (old&&f.saveRate.value!==''?old.rateSrc||'':'');
   if(p.end && p.end<=p.start){ alert('Vade sonu başlangıçtan sonra olmalı.'); return; }
   if(old && old.lastPosted && old.freq===p.freq && old.start===p.start && old.day===p.day) p.lastPosted=old.lastPosted;
   else initPolicy(p, !!old);
   if(old){ S.policies[S.policies.indexOf(old)]=p; editPol=null; } else S.policies.push(p);
   processRecurring(); save(); render();
 }
-function setPol(id,v){ const p=S.policies.find(x=>x.id===id); if(p){ p.value=num(v); save(); render(); } }
+function setPol(id,v){ const p=S.policies.find(x=>x.id===id); if(p){ p.value=num(v); p.valueEst=false; p.valueDate=today(); if(p.rateSrc!=='user') p.saveRate=polRateFrom(p); save(); render(); } }
 function editPolFn(id){ editPol=id; render(); window.scrollTo(0,0); }
 function delPol(id){ if(!confirm('Bu poliçe silinsin mi? (Geçmiş prim giderleri silinmez; ekli belgeler silinir.)')) return; delDocsOf(S.policies.find(p=>p.id===id)); S.policies=S.policies.filter(p=>p.id!==id); save(); render(); }
 
