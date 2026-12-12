@@ -137,7 +137,7 @@ ol{margin:6px 0 0;padding-left:20px;line-height:1.8}
 'use strict';
 // ---------- Yardımcılar ----------
 const KEY = 'aileFinans_v1';
-const APP_VERSION = '1.21.0';
+const APP_VERSION = '1.22.0';
 const AYLAR = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 const CURS = [['TRY','TL'],['EUR','Euro'],['USD','Dolar']];
 const CURS_A = [...CURS, ['GAU','Gram altın'], ['GAG','Gram gümüş'], ['GPT','Gram platin'], ['GPD','Gram paladyum']];
@@ -194,7 +194,7 @@ function defaults(){
       incomeCats:['Maaş','Ticari gelir','Kira geliri','Temettü','Faiz','Diğer'],
       rates:{EUR:0,USD:0,GAU:0,GBP:0,SEK:0,CNY:0,GAG:0,GPT:0,GPD:0}, avKey:'', claudeKey:'', dismissed:[], pushedLists:[], ratesDate:'', ratesSourceDate:'', autoRates:true, lastBackup:''
     },
-    transactions:[], budgets:{}, assets:[], goals:[], bes:[], policies:[], stocks:[], insurances:[], dues:[], plans:[], decisions:[], crypto:[],
+    transactions:[], budgets:{}, assets:[], goals:[], bes:[], policies:[], stocks:[], insurances:[], dues:[], plans:[], decisions:[], crypto:[], cards:[],
     retirement:{age:48,retireAge:58,lifeTo:90,monthlyNeed:5000,current:0,monthly:0,realReturn:3.5,wr:3.5,lump:0}
   };
 }
@@ -492,7 +492,7 @@ async function reEncryptDocs(encrypt){
 function docOwner(kind,id){ const list={pol:S.policies, ins:S.insurances, bes:S.bes, due:S.dues}[kind]; return list && list.find(x=>x.id===id); }
 function docsHtml(kind,o){
   const ds=o.docs||[];
-  return `<div class="row" style="margin-top:8px;gap:6px;align-items:center">${ds.map(d=>`<span style="background:var(--accent2);border-radius:6px;padding:4px 8px;font-size:13px;display:inline-flex;max-width:100%;align-items:center"><a href="#" onclick="openDoc('${d.id}');return false" title="${esc(d.name)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📄 ${esc(d.name)}</a><button class="link del" title="Belgeyi sil" onclick="delDoc('${kind}','${o.id}','${d.id}')">✕</button></span>`).join('')}
+  return ((S.cards||[]).length?`<div class="row" style="margin-top:8px"><label style="flex-direction:row;align-items:center;gap:6px">Ödeme şekli <select onchange="setPay('${kind}','${o.id}',this.value)" style="padding:4px 6px">${payOpts(cardOf(o.pay)?o.pay:'')}</select></label></div>`:'')+`<div class="row" style="margin-top:8px;gap:6px;align-items:center">${ds.map(d=>`<span style="background:var(--accent2);border-radius:6px;padding:4px 8px;font-size:13px;display:inline-flex;max-width:100%;align-items:center"><a href="#" onclick="openDoc('${d.id}');return false" title="${esc(d.name)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📄 ${esc(d.name)}</a><button class="link del" title="Belgeyi sil" onclick="delDoc('${kind}','${o.id}','${d.id}')">✕</button></span>`).join('')}
     <label style="cursor:pointer;flex-direction:row;font-size:13px;color:var(--accent);padding:4px 6px">📎 PDF ekle<input type="file" accept="application/pdf,image/*" multiple style="display:none" onchange="attachDocs(this,'${kind}','${o.id}')"></label></div>`;
 }
 async function attachDocs(inp,kind,id){
@@ -684,7 +684,9 @@ function worth(){
   for(const x of S.stocks){ if(num(x.shares)>0){ const c=stockCalc(x); assets+=c.valTRY; fin+=c.valTRY; stk+=c.valTRY; div+=c.divTRY; } }
   let crp=0;
   for(const c of (S.crypto||[])){ if(num(c.qty)>0){ const v=toTRY(num(c.qty)*(num(c.price)||num(c.cost)),'USD'); assets+=v; fin+=v; crp+=v; } }
-  return {assets,debt,net:assets-debt,fin,div,bes,ins,stk,crp};
+  let card=0; for(const c of (S.cards||[])) card+=cardCalc(c).debt;
+  debt+=card; fin-=card;
+  return {assets,debt,net:assets-debt,fin,div,bes,ins,stk,crp,card};
 }
 // ---------- Otomatik aylık ödemeler (borç taksitleri, BES katkıları) ----------
 function addMonths(m,k){ let [y,mo]=m.split('-').map(Number); mo+=k; while(mo>12){mo-=12;y++;} while(mo<1){mo+=12;y--;} return y+'-'+pad2(mo); }
@@ -695,8 +697,45 @@ function dueDate(m,day){ const [y,mo]=m.split('-').map(Number); const last=new D
 function ensureCat(c){ if(!S.settings.expenseCats.includes(c)) S.settings.expenseCats.push(c); }
 function addAuto(date,cat,amount,cur,note,src){
   ensureCat(cat);
-  S.transactions.push({id:uid(), date, type:'gider', category:cat, amount:num(amount), currency:cur, member:'Ortak', note:'🔁 '+note, auto:src});
+  const o=src && [...S.bes,...S.policies,...S.insurances,...S.dues].find(x=>x.id===src);
+  S.transactions.push({id:uid(), date, type:'gider', category:cat, amount:num(amount), currency:cur, member:'Ortak', note:'🔁 '+note, auto:src, pay:o&&cardOf(o.pay)?o.pay:''});
 }
+// ---- Kredi kartları: karta yazılan gider harcandığı ayın bütçesinde görünür; kart borcu birikir, ekstre ödemesi ayrı bir gider DEĞİLDİR ----
+function cardOf(id){ return id ? (S.cards||[]).find(c=>c.id===id) : null; }
+function cardCut(c,ref){   // ref tarihine göre en son hesap kesim tarihi
+  let m=ym(ref), d=dueDate(m,c.cutDay); if(d>ref){ m=addMonths(m,-1); d=dueDate(m,c.cutDay); } return d;
+}
+function cardDueOf(c,cut){ const m=num(c.dueDay)>num(c.cutDay)?ym(cut):addMonths(ym(cut),1); return dueDate(m,c.dueDay); }
+function cardCalc(c){
+  const t=today(), cut=cardCut(c,t), from=c.paidUntil||'';
+  let stmt=num(c.opening), cur=0;
+  for(const x of S.transactions){ if(x.pay!==c.id || x.type!=='gider' || x.date<=from) continue; const v=toTRY(x.amount,x.currency); if(x.date<=cut) stmt+=v; else cur+=v; }
+  return {cut, due:cardDueOf(c,cut), stmt, cur, debt:stmt+cur};
+}
+function payOpts(sel){ return optsKV([['','Nakit / banka'],...(S.cards||[]).map(c=>[c.id,'💳 '+c.name])],sel||''); }
+function setPay(kind,id,v){ const o=docOwner(kind,id); if(o){ o.pay=v; save(); render(); } }
+function cardsCard(){
+  const C=S.cards||(S.cards=[]);
+  let h=`<div class="card"><h3>💳 Kredi kartları</h3>
+    <form class="row" onsubmit="addCard(event)"><label>Kart adı<input name="name" required placeholder="ör. Bonus, Maximum"></label>
+      <label>Hesap kesim günü<input type="number" name="cutDay" min="1" max="31" required style="width:120px"></label>
+      <label>Son ödeme günü<input type="number" name="dueDay" min="1" max="31" required style="width:120px"></label>
+      <label>Şu anki borç (TL)<input type="number" name="opening" step="any" min="0" placeholder="isteğe bağlı" style="width:140px"></label>
+      <button class="btn">Kart ekle</button></form>
+    <p class="note">Karta yazdığın giderler harcadığın ayın bütçesinde görünür ve kart borcunu artırır. Ekstreyi ödediğinde <b>"Ödendi"</b>ye basman yeterli: ikinci bir gider yazılmaz. "Şu anki borç" kartın bugüne kadar birikmiş borcudur; ilk ekstreyle birlikte kapanır. Program ekstrenin tamamını ödediğini varsayar (taksit ve faiz hesaplanmaz).</p>`;
+  if(C.length) h+=`<div class="scroll"><table><tr><th>Kart</th><th class="num">Bu dönem</th><th class="num">Kesilen ekstre</th><th>Son ödeme</th><th class="num">Toplam borç</th><th></th></tr>`+
+    C.map(c=>{ const k=cardCalc(c); return `<tr><td><b>${esc(c.name)}</b><div class="note">kesim ${c.cutDay} · son ödeme ${c.dueDay}</div></td><td class="num">${money(k.cur)}</td>
+      <td class="num">${k.stmt>0?`<b>${money(k.stmt)}</b>`:'—'}</td><td>${k.stmt>0?fmtDate(k.due)+` <button class="btn sec" style="padding:4px 10px;font-size:13px" onclick="payCard('${c.id}')">Ödendi</button>`:'<span class="note">'+(c.paidUntil?'ödendi':'')+'</span>'}</td>
+      <td class="num neg">${money(k.debt)}</td><td class="num"><button class="link del" onclick="delCard('${c.id}')">sil</button></td></tr>`; }).join('')+`</table></div>`;
+  return h+`</div>`;
+}
+function addCard(ev){ ev.preventDefault(); const f=ev.target, cl=v=>Math.min(31,Math.max(1,Math.round(num(v))||1));
+  S.cards.push({id:uid(), name:f.name.value.trim(), cutDay:cl(f.cutDay.value), dueDay:cl(f.dueDay.value), opening:num(f.opening.value), paidUntil:''}); save(); render(); }
+function payCard(id){ const c=cardOf(id); if(!c) return; const k=cardCalc(c);
+  if(!confirm(`${c.name}: ${fmtDate(k.cut)} tarihli ${money(k.stmt)} tutarındaki ekstre ödendi olarak işaretlensin mi?\n(Yeni bir gider yazılmaz; harcamalar zaten kayıtlı.)`)) return;
+  c.paidUntil=k.cut; c.opening=0; c.lastPaid={date:today(), amount:Math.round(k.stmt)}; save(); render(); }
+function delCard(id){ const c=cardOf(id); if(!c || !confirm(c.name+' kartı silinsin mi? (Karta yazılmış giderler silinmez, nakit/banka ödemesi sayılır.)')) return;
+  S.cards=S.cards.filter(x=>x.id!==id); S.transactions.forEach(t=>{ if(t.pay===id) t.pay=''; }); [...S.bes,...S.policies,...S.insurances,...S.dues].forEach(o=>{ if(o.pay===id) o.pay=''; }); save(); render(); }
 function processRecurring(){
   const t=today(), cur=ym(t); let n=0;
   for(const a of S.assets){
@@ -889,6 +928,8 @@ function computeAlerts(){
   else if(tt.inc>0 && tt.exp>=tt.inc*0.9) out.push({lv:'amber',tx:`Bu ay harcamaların gelirinin %${nf.format(tt.exp/tt.inc*100)} seviyesinde (gelir ${money(tt.inc)}, gider ${money(tt.exp)})`});
   for(const x of S.stocks) if(num(x.price)>0 && num(x.target)>0 && num(x.price)<=num(x.target))
     out.push({lv:'green',tx:`${x.symbol} hedef alım fiyatının altında: ${money2(num(x.price),x.currency)} (hedef ${money2(num(x.target),x.currency)})`});
+  for(const c of (S.cards||[])){ const k=cardCalc(c); if(!(k.stmt>0)) continue; const dd=daysBetween(t,k.due);
+    out.push({lv:dd<0?'red':dd<=7?'amber':'info', tx:`💳 ${c.name} ekstresi ${money(k.stmt)}: son ödeme ${fmtDate(k.due)}${dd<0?` (${-dd} gün geçti!)`:dd===0?' (bugün)':` (${dd} gün kaldı)`}. Ödediysen Varlıklar > Kredi kartları'nda "Ödendi"ye bas.`}); }
   for(const c of (S.crypto||[])) if(num(c.price)>0 && num(c.target)>0 && num(c.price)<=num(c.target))
     out.push({lv:'green',tx:`${c.symbol} hedef alım fiyatının altında: ${money2(num(c.price),'USD')} (hedef ${money2(num(c.target),'USD')})`});
   for(const i of S.insurances){
@@ -1011,6 +1052,7 @@ function buildReport(){
     `Gereken sermaye (güvenli) ${money(rn.need,'EUR')}; emeklilikte tahmini birikim ${money(rn.fv,'EUR')}`);
   const al=computeAlerts(); if(al.length){ L.push('', '## Programın uyarıları'); al.forEach(a=>L.push('- '+a.tx)); }
   const dl=S.decisions.filter(d=>!d.supersededBy).slice(-6); if(dl.length){ L.push('', '## Son yatırım kararlarım (öneri → benim kararım)'); dl.forEach(d=>L.push(`- ${mLabel(d.m)}: öneri ${money(d.proposal.invest)} → ${DSTAT[d.status].toLowerCase()}${d.status!=='hayir'?' '+money(d.total):''}${d.note?' ('+d.note+')':''}`)); }
+  if((S.cards||[]).length){ L.push('', '## Kredi kartları'); S.cards.forEach(c=>{ const k=cardCalc(c); L.push(`- ${c.name}: bu dönem ${money(k.cur)}, kesilen ekstre ${money(k.stmt)} (son ödeme ${fmtDate(k.due)}), toplam borç ${money(k.debt)}`); }); }
   const ck=computeChecks(); if(ck.length){ L.push('', '## Eksik olabilecek ödemeler'); ck.forEach(c=>L.push('- '+c.tx)); }
   L.push('', '## Sorularım',
     '1. Harcamalarımda nerede tasarruf edebilirim? Somut önerilerin neler?',
@@ -1050,6 +1092,7 @@ function vIslem(){
     <label>Tutar<input type="number" name="amount" step="any" min="0" value="${e?e.amount:''}" required style="width:120px"></label>
     <label>Para birimi<select name="currency">${optsKV(CURS,e?e.currency:'TRY')}</select></label>
     <label>Kişi<select name="member">${opts(members,e?e.member:'Ortak')}</select></label>
+    ${(S.cards||[]).length?`<label>Ödeme şekli<select name="pay">${payOpts(e?(cardOf(e.pay)?e.pay:''):(cardOf(S.settings.lastPay)?S.settings.lastPay:''))}</select></label>`:''}
     <label style="flex:1;min-width:140px">Not<input name="note" value="${esc(e?e.note:'')}" placeholder="isteğe bağlı"></label>
     <button class="btn">${e?'Kaydet':'Ekle'}</button>
     ${e?'<button type="button" class="btn sec" onclick="editId=null;render()">Vazgeç</button>':''}
@@ -1061,7 +1104,7 @@ function vIslem(){
     <div class="note">Gelir <b class="pos">${money(tt.inc)}</b> · Gider <b class="neg">${money(tt.exp)}</b> · Net <b>${money(tt.inc-tt.exp)}</b></div></div>`;
   if(!list.length) h+=`<p class="note">Bu ay için kayıt yok.</p>`;
   else h+=`<div class="scroll"><table><tr><th>Tarih</th><th>Kategori</th><th>Kişi</th><th>Not</th><th class="num">Tutar</th><th></th></tr>`+
-    list.map(t=>`<tr><td>${fmtDate(t.date)}</td><td>${esc(t.category)}</td><td>${esc(t.member)}</td><td>${esc(t.note)}</td>
+    list.map(t=>`<tr><td>${fmtDate(t.date)}</td><td>${esc(t.category)}</td><td>${esc(t.member)}</td><td>${esc(t.note)}${cardOf(t.pay)?` <span class="note">💳 ${esc(cardOf(t.pay).name)}</span>`:''}</td>
       <td class="num ${t.type==='gelir'?'pos':'neg'}">${t.type==='gelir'?'+':'−'}${money(t.amount,t.currency)}${t.currency!=='TRY'&&rate(t.currency)?`<div class="note">${money(toTRY(t.amount,t.currency))}</div>`:''}</td>
       <td class="num"><button class="link" onclick="editTx('${t.id}')">düzenle</button><button class="link del" onclick="delTx('${t.id}')">sil</button></td></tr>`).join('')+`</table></div>`;
   return h+`</div>`;
@@ -1071,6 +1114,8 @@ function addTx(ev){
   if(!(amt>0)){ alert('Lütfen geçerli bir tutar girin.'); return; }
   const tx={id:editId||uid(), date:f.date.value||today(), type:f.type.value, category:f.category.value,
             amount:amt, currency:f.currency.value, member:f.member.value, note:f.note.value.trim()};
+  const old=editId?S.transactions.find(x=>x.id===editId):null; if(old && old.auto) tx.auto=old.auto;
+  if(f.pay && tx.type==='gider'){ tx.pay=f.pay.value; if(!editId) S.settings.lastPay=tx.pay; }
   if(editId){ const i=S.transactions.findIndex(x=>x.id===editId); if(i>=0) S.transactions[i]=tx; else S.transactions.push(tx); editId=null; }
   else S.transactions.push(tx);
   filterMonth=ym(tx.date); save(); render();
@@ -1154,6 +1199,7 @@ function vVarlik(){
     <p class="note">${S.settings.ratesDate?'Son güncelleme: <b>'+fmtDate(S.settings.ratesDate)+'</b>'+(S.settings.ratesSourceDate?' (kaynak verisi: '+fmtDate(S.settings.ratesSourceDate)+')':'')+'.':'Kurlar henüz alınmadı.'} <span id="ratesMsg">${esc(ratesMsg)}</span><br>
     ${S.settings.autoRates?'Kurlar program her gün ilk açıldığında internetten otomatik güncellenir.':'Otomatik güncelleme kapalı (Ayarlar).'} İstersen elle de değiştirebilirsin.
     ${r.GAG||r.GPT?`Diğer metaller (gram): gümüş <b>${money2(r.GAG||0)}</b> · platin <b>${money2(r.GPT||0)}</b> · paladyum <b>${money2(r.GPD||0)}</b>. `:''}Metal fiyatları uluslararası ons fiyatından hesaplanan saf gram fiyatıdır; kuyumcu/Kapalıçarşı fiyatından biraz farklı olabilir. Tüm TL toplamları bu kurlarla hesaplanır.</p></div>`;
+  h+=cardsCard();
   h+=`<div class="card"><h3>${a?'Varlığı düzenle':'Varlık / borç ekle'}</h3>
     <form class="row" onsubmit="addAsset(event)">
       <label>Adı<input name="name" required value="${esc(a?a.name:'')}" placeholder="ör. Vadesiz hesap, X hissesi"></label>
