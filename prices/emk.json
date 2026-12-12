@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T07:49:19+00:00",
+ "updated": "2026-12-12T07:52:07+00:00",
  "funds": {
   "VEI": {
    "price": 0.092265,
@@ -124,5 +124,8 @@
    }
   }
  },
- "errors": []
+ "errors": [
+  "VEI: Expecting value: line 1 column 1 (char 0)",
+  "VEL: Expecting value: line 1 column 1 (char 0)"
+ ]
 }
