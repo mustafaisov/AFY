@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T11:50:31+00:00",
+ "updated": "2026-12-30T21:42:41+00:00",
  "funds": {
   "VEI": {
    "price": 0.095179,
@@ -122,5 +122,8 @@
    }
   }
  },
- "errors": []
+ "errors": [
+  "VEI: HTTPSConnectionPool(host='www.tefas.gov.tr', port=443): Max retries exceeded with url: /api/funds/fonFiyatBilgiGetir (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.tefas.gov.tr', port=443) at 0x7fd0a7b1c590>, 'Connection to www.tefas.gov.tr timed out. (connect timeout=30)'))",
+  "VEL: HTTPSConnectionPool(host='www.tefas.gov.tr', port=443): Max retries exceeded with url: /api/funds/fonFiyatBilgiGetir (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.tefas.gov.tr', port=443) at 0x7fd0a647c290>, 'Connection to www.tefas.gov.tr timed out. (connect timeout=30)'))"
+ ]
 }
