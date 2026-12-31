@@ -1,12 +1,11 @@
 {
- "updated": "2026-12-30T21:42:41+00:00",
+ "updated": "2026-12-31T12:16:30+00:00",
  "funds": {
   "VEI": {
-   "price": 0.095179,
-   "date": "2026-12-30",
+   "price": 0.095494,
+   "date": "2026-12-31",
    "title": "TÜRKİYE HAYAT VE EMEKLİLİK A.Ş. KATKI EMEKLİLİK YATIRIM FONU",
    "hist": {
-    "2026-10-16": 0.098749,
     "2026-10-19": 0.097781,
     "2026-10-20": 0.097026,
     "2026-10-21": 0.098318,
@@ -58,15 +57,15 @@
     "2026-12-25": 0.093734,
     "2026-12-28": 0.093853,
     "2026-12-29": 0.093754,
-    "2026-12-30": 0.095179
+    "2026-12-30": 0.095179,
+    "2026-12-31": 0.095494
    }
   },
   "VEL": {
-   "price": 0.446056,
-   "date": "2026-12-30",
+   "price": 0.446498,
+   "date": "2026-12-31",
    "title": "TÜRKİYE HAYAT VE EMEKLİLİK A.Ş. PARA PİYASASI EMEKLİLİK YATIRIM FONU",
    "hist": {
-    "2026-10-16": 0.41598,
     "2026-10-19": 0.417216,
     "2026-10-20": 0.417591,
     "2026-10-21": 0.418064,
@@ -118,12 +117,10 @@
     "2026-12-25": 0.44387,
     "2026-12-28": 0.445202,
     "2026-12-29": 0.445574,
-    "2026-12-30": 0.446056
+    "2026-12-30": 0.446056,
+    "2026-12-31": 0.446498
    }
   }
  },
- "errors": [
-  "VEI: HTTPSConnectionPool(host='www.tefas.gov.tr', port=443): Max retries exceeded with url: /api/funds/fonFiyatBilgiGetir (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.tefas.gov.tr', port=443) at 0x7fd0a7b1c590>, 'Connection to www.tefas.gov.tr timed out. (connect timeout=30)'))",
-  "VEL: HTTPSConnectionPool(host='www.tefas.gov.tr', port=443): Max retries exceeded with url: /api/funds/fonFiyatBilgiGetir (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.tefas.gov.tr', port=443) at 0x7fd0a647c290>, 'Connection to www.tefas.gov.tr timed out. (connect timeout=30)'))"
- ]
+ "errors": []
 }
