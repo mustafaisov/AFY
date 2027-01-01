@@ -137,13 +137,15 @@ ol{margin:6px 0 0;padding-left:20px;line-height:1.8}
 'use strict';
 // ---------- Yardımcılar ----------
 const KEY = 'aileFinans_v1';
-const APP_VERSION = '1.23.0';
+const APP_VERSION = '1.24.0';
 const AYLAR = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
 const CURS = [['TRY','TL'],['EUR','Euro'],['USD','Dolar']];
 const CURS_A = [...CURS, ['GAU','Gram altın'], ['GAG','Gram gümüş'], ['GPT','Gram platin'], ['GPD','Gram paladyum']];
 const METALS=['GAU','GAG','GPT','GPD'];
 const ATYPES = ['Nakit/Banka','Döviz','Altın','Değerli metal','Yatırım fonu','Hisse/Fon','Gayrimenkul','Araç','Diğer','Borç'];
 const NON_FIN = ['Gayrimenkul','Araç'];
+// Gayrimenkul cinsi: hangi vergi/sigorta uyarısının çıkacağını belirler. Boşsa (eski kayıtlar) addan tahmin edilir.
+const PROPS = [['','Otomatik (adına göre)'],['konut','Konut'],['isyeri','Dükkan / iş yeri'],['arsa','Arsa'],['arazi','Tarla / arazi'],['yurtdisi','Yurt dışında']];
 const DEBT_CAT = 'Kredi/Borç ödemesi', BES_CAT = 'BES katkısı', INS_CAT = 'Hayat sigortası primi', OINS_CAT = 'Sigorta (sağlık, DASK, konut)';
 const OINS_TYPES = ['Sağlık','DASK','Konut','Kasko','Trafik','Seyahat','Diğer'];
 const DUE_CAT = 'Vergi & aidat';
@@ -967,7 +969,20 @@ function rentInfo(y){
   const ex=RENT_EXEMPT[y]||RENT_EXEMPT[2027], base=Math.max(0,proj-ex)*0.85;   // götürü gider %15
   return {y, sum, proj, ex, tax:Math.round(taxNonWage(base,y)), over:proj>ex};
 }
-function linkedTo(items,asset,fields){ return items.some(o=>fields.some(f=>normKey(o[f]).includes(normKey(asset.name)) || (normKey(asset.name).length>3 && normKey(asset.name).includes(normKey(o[f]))))); }
+// Türkçede asıl ad sonda gelir ("konut arsası" arsadır), bu yüzden addaki son eşleşen kelime geçerlidir
+const PROP_WORDS = [['arsa',/^arsa(s[ıi]|lar[ıi]?)?$/],['arazi',/^(tarla|araz[iı]|zeytinli[kğ])/],['isyeri',/^(d[üu]kk[aâ]n|i[şs]yer[iı]|ofis|b[üu]ro|ma[ğg]aza|depo(su)?$|yer[iı]$)/],['konut',/^(daire|konut|konak|ev(i|ler[iı]?)?$|villa|yal[ıi]$|dubleks|tripleks|rezidans|apartman|yazl[ıi]k|prefabrik)/]];
+const ABROAD = /(^| )(yurt ?d[ıi][şs][ıi]|ingiltere|almanya|fransa|hollanda|belçika|ispanya|italya|portekiz|yunanistan|bulgaristan|romanya|avusturya|isviçre|isveç|norveç|danimarka|irlanda|iskoçya|amerika|abd|kanada|avustralya|gürcistan|karadağ|kıbrıs|kktc|dubai|londra|london|manchester|birmingham|liverpool|edinburgh|berlin|münih|münchen|hamburg|frankfurt|köln|paris|amsterdam|rotterdam|brüksel|madrid|barselona|barcelona|lizbon|roma|milano|atina|selanik|sofya|varna|burgaz|bükreş|viyana|zürih|cenevre|stockholm|kopenhag|dublin|new york|miami|toronto|batum|tiflis|budva|girne|lefkoşa)( |$)/;
+function guessProp(name){
+  const w=String(name||'').toLocaleLowerCase('tr').split(/[^\p{L}]+/u).filter(Boolean);
+  if(ABROAD.test(w.join(' '))) return 'yurtdisi';
+  for(const x of w.reverse()){ const p=PROP_WORDS.find(p=>p[1].test(x)); if(p) return p[0]; }
+  return 'konut';
+}
+function propOf(a){ return a.prop||guessProp(a.name); }
+function linkedTo(items,asset,fields){
+  const n=normKey(asset.name); if(!n) return false;
+  return items.some(o=>fields.some(f=>{ const k=normKey(o[f]); return k && (k.includes(n) || (n.length>3 && n.includes(k))); }));   // boş alan hiçbir varlıkla eşleşmez
+}
 function computeChecks(){
   const out=[], t=today(), y=+t.slice(0,4), day=+t.slice(8);
   // 1) Kira geliri → gelir vergisi beyanı
@@ -981,13 +996,18 @@ function computeChecks(){
   if(S.settings.incomeCats.includes('İşyeri kira geliri') && S.transactions.some(t=>t.category==='İşyeri kira geliri' && t.date.slice(0,4)===String(y)))
     out.push({key:'shoprent'+y, tx:`İşyeri kira gelirin var: kiracı şirketse %20 stopajı o keser. Yıllık brüt işyeri kirası 2026 için 400.000 TL'yi aşarsa ya da başka beyan edilecek gelirin varsa Mart'ta beyanname gerekir; kesilen stopaj vergiden düşülür.`});
   // 2) Varlık → zorunlu vergi ve sigortalar
-  const homes=S.assets.filter(a=>a.type==='Gayrimenkul'), cars=S.assets.filter(a=>a.type==='Araç');
+  const estate=S.assets.filter(a=>a.type==='Gayrimenkul'), taxed=estate.filter(a=>propOf(a)!=='yurtdisi'), homes=estate.filter(a=>['konut','isyeri'].includes(propOf(a))), cars=S.assets.filter(a=>a.type==='Araç');
   const em=S.dues.filter(d=>d.kind==='Emlak vergisi'), mtv=S.dues.filter(d=>d.kind==='Motorlu Taşıtlar Vergisi');
   const dask=S.insurances.filter(i=>i.type==='DASK'), traf=S.insurances.filter(i=>i.type==='Trafik' && (!i.end||i.end>=t));
-  const check=(list,items,fields,key,txf,act)=>{ const miss=list.filter(a=>!linkedTo(items,a,fields)); const free=items.filter(o=>!list.some(a=>linkedTo([o],a,fields))).length;
+  const check=(list,items,fields,key,txf,act,all=list)=>{ const miss=list.filter(a=>!linkedTo(items,a,fields)); const free=items.filter(o=>!all.some(a=>linkedTo([o],a,fields))).length;
     miss.slice(free).forEach(a=>out.push({key:key+normKey(a.name), tx:txf(a), act:act&&act(a)})); };
-  check(homes,em,['asset','name'],'emlak',a=>`"${a.name}" için emlak vergisi kaydı yok. Ödemeler Mayıs ve Kasım sonunda; tutarı belediyenin borç sorgulama ekranında.`,a=>[`goAddDue('Emlak vergisi',${JSON.stringify(a.name).replace(/"/g,'&quot;')})`,'Ekle']);
-  check(homes,dask,['insured','name'],'dask',a=>`"${a.name}" için DASK (zorunlu deprem sigortası) kaydı yok. Konutsa DASK zorunlu; elektrik/su aboneliği ve tapu işlemlerinde istenir.`,a=>[`show('gsig')`,'Sigortalara git']);
+  const rural=a=>propOf(a)==='konut' && /(^|[^\p{L}])(köy|prefabrik|çiftlik|yayla|bağ ev)/u.test(a.name.toLocaleLowerCase('tr'));   // köy notu sadece köy evi olabilecek kayıtlarda
+  const EM_NOTE={köy:' Belediye ve mücavir alan dışında, sürekli oturulan köy evi genelde muaftır (yazlık değil); emin değilsen belediyeye sor, muafsa "yoksay"a bas.', isyeri:'',
+    arsa:' Arsalar da emlak vergisine tabidir.', arazi:' Tarla belediye ve mücavir alan dışındaysa, kirada değilse ve arsa sayılmıyorsa muaftır; emin değilsen belediyeye sor, muafsa "yoksay"a bas.'};
+  check(taxed,em,['asset','name'],'emlak',a=>`"${a.name}" için emlak vergisi kaydı yok. Ödemeler Mayıs ve Kasım sonunda; tutarı belediyenin borç sorgulama ekranında.${EM_NOTE[rural(a)?'köy':propOf(a)]||''}`,a=>[`goAddDue('Emlak vergisi',${JSON.stringify(a.name).replace(/"/g,'&quot;')})`,'Ekle'],estate);
+  check(homes,dask,['insured','name'],'dask',a=>`"${a.name}" için DASK (zorunlu deprem sigortası) kaydı yok. `+(propOf(a)==='isyeri'
+    ?'Konut binasının içindeki dükkan ve ofislerde DASK zorunlu; tamamı iş yeri olan binada zorunlu değil (öyleyse "yoksay"a bas).'
+    :'Konutlarda DASK zorunlu; elektrik/su aboneliği ve tapu işlemlerinde istenir.'+(rural(a)?' Köy yerleşim alanındaki evler kapsam dışı olabilir.':'')),a=>[`show('gsig')`,'Sigortalara git'],estate);
   check(cars,mtv,['asset','name'],'mtv',a=>`"${a.name}" için MTV kaydı yok. Ödemeler Ocak ve Temmuz sonunda; tutarı GİB / e-Devlet MTV ekranında.`,a=>[`goAddDue('Motorlu Taşıtlar Vergisi',${JSON.stringify(a.name).replace(/"/g,'&quot;')})`,'Ekle']);
   check(cars,traf,['insured','name'],'trafik',a=>`"${a.name}" için yürürlükte zorunlu trafik sigortası kaydı yok. Trafik sigortası olmadan araç trafiğe çıkamaz; bitiş tarihini takip etmek için ekle.`,a=>[`show('gsig')`,'Sigortalara git']);
   // 3) Aylık katkısı girilmemiş BES'ler
@@ -1205,6 +1225,7 @@ function vVarlik(){
       <label>Adı<input name="name" required value="${esc(a?a.name:'')}" placeholder="ör. Vadesiz hesap, X hissesi"></label>
       <label>Tür<select name="type" onchange="assetTypeChg(this.form)">${opts(ATYPES,a?a.type:'Nakit/Banka')}</select></label>
       <span id="fundFields" class="row" style="${a&&a.type==='Yatırım fonu'?'':'display:none'}"><label>Fon kodu (TEFAS)<input name="fund" value="${esc(a&&a.fund||'')}" placeholder="ör. AFT" style="width:110px" oninput="this.value=this.value.toUpperCase()" onchange="fundLookup(this.form)"></label></span>
+      <label id="propField" style="${a&&a.type==='Gayrimenkul'?'':'display:none'}">Gayrimenkul cinsi<select name="prop">${optsKV(PROPS,a&&a.prop||'')}</select></label>
       <label>Miktar / adet<input type="number" name="qty" step="any" min="0" ${a&&a.type==='Borç'?'':'required'} value="${a&&a.qty?a.qty:''}" style="width:110px"></label>
       <label>Birim fiyat<input type="number" name="price" step="any" min="0" value="${a&&a.price!==''&&a.price!=null?a.price:''}" placeholder="1" style="width:110px"></label>
       <label>Para birimi<select name="currency">${optsKV(CURS_A,a?a.currency:'TRY')}</select></label>
@@ -1226,7 +1247,7 @@ function vVarlik(){
   if(extra.length) h+=`<p class="note">Toplamlara ${extra.join(', ')} dahildir.</p>`;
   h+=`<div class="card"><div class="scroll"><table><tr><th>Adı</th><th>Tür</th><th class="num">Miktar</th><th class="num">Değer (TL)</th>${eur?'<th class="num">Değer (€)</th>':''}<th class="num">Yıllık temettü</th><th class="num">Pay</th><th></th></tr>`+
     list.map(x=>{ const v=assetTRY(x), d=assetDivTRY(x), debt=x.type==='Borç';
-      return `<tr><td>${esc(x.name)}${x.fund?`<div class="note">${esc(x.fund)}${x.priceDate?' · fiyat '+fmtDate(x.priceDate):''}</div>`:''}</td><td>${esc(x.type)}</td><td class="num">${isInstDebt(x)?(num(x.left)>0?`${nf.format(num(x.left))} taksit × ${money(num(x.inst),x.currency)}<div class="note">her ayın ${num(x.day)||1}'i</div>`:'<span class="pos">Bitti 🎉</span>'):''}${isInstDebt(x)?'':x.price!==''&&x.price!=null&&num(x.price)!==1?`${nf2.format(num(x.qty))} adet<div class="note">× ${money(num(x.price),x.currency).replace(/^(\S+)/,()=>nf2.format(num(x.price)))}</div>`:money(num(x.qty),x.currency)}</td>
+      return `<tr><td>${esc(x.name)}${x.fund?`<div class="note">${esc(x.fund)}${x.priceDate?' · fiyat '+fmtDate(x.priceDate):''}</div>`:''}</td><td>${esc(x.type)}${x.type==='Gayrimenkul'?`<div class="note">${esc(PROPS.find(p=>p[0]===propOf(x))?.[1]||'')}${x.prop?'':' (tahmin)'}</div>`:''}</td><td class="num">${isInstDebt(x)?(num(x.left)>0?`${nf.format(num(x.left))} taksit × ${money(num(x.inst),x.currency)}<div class="note">her ayın ${num(x.day)||1}'i</div>`:'<span class="pos">Bitti 🎉</span>'):''}${isInstDebt(x)?'':x.price!==''&&x.price!=null&&num(x.price)!==1?`${nf2.format(num(x.qty))} adet<div class="note">× ${money(num(x.price),x.currency).replace(/^(\S+)/,()=>nf2.format(num(x.price)))}</div>`:money(num(x.qty),x.currency)}</td>
         <td class="num ${debt?'neg':''}">${debt?'−':''}${money(v)}</td>${eur?`<td class="num ${debt?'neg':''}">${debt?'−':''}${money(v/eur,'EUR')}</td>`:''}
         <td class="num">${d?money(d):''}</td><td class="num note">${!debt&&w.assets?'%'+nf.format(v/w.assets*100):''}</td>
         <td class="num"><button class="link" onclick="editAssetFn('${x.id}')">düzenle</button><button class="link del" onclick="delAsset('${x.id}')">sil</button></td></tr>`; }).join('')+
@@ -1241,6 +1262,7 @@ function saveRates(ev){
 function assetTypeChg(f){
   const t=f.type.value; document.getElementById('debtFields').style.display=t==='Borç'?'':'none'; f.qty.required=t!=='Borç';
   document.getElementById('fundFields').style.display=t==='Yatırım fonu'?'':'none';
+  document.getElementById('propField').style.display=t==='Gayrimenkul'?'':'none';
   if(t==='Altın') f.currency.value='GAU'; else if(t==='Değerli metal' && !METALS.includes(f.currency.value)) f.currency.value='GAG'; else if(t==='Yatırım fonu') f.currency.value='TRY';
 }
 // ---- TEFAS yatırım fonları: GitHub Actions'ın her iş günü güncellediği prices/tefas.json ----
@@ -1268,6 +1290,7 @@ function addAsset(ev){
   const x={id:editAsset||uid(), name:f.name.value.trim(), type:f.type.value, qty:num(f.qty.value),
            price:f.price.value===''?'':num(f.price.value), currency:f.currency.value, div:num(f.div.value),
            inst, left, day, lastPosted:old&&old.lastPosted&&inst>0?old.lastPosted:'', fund:f.type.value==='Yatırım fonu'?f.fund.value.trim().toUpperCase():''};
+  if(x.type==='Gayrimenkul' && f.prop.value) x.prop=f.prop.value;
   if(x.type==='Yatırım fonu' && !x.fund){ alert('TEFAS fon kodunu gir (ör. AFT); fiyat her gün otomatik güncellenir.'); return; }
   if(inst>0 && !x.lastPosted) initRecurring(x, inst, x.currency, x.name+' taksiti', DEBT_CAT, 'Kalan taksit sayısını');
   if(editAsset){ const i=S.assets.findIndex(a=>a.id===editAsset); if(i>=0) S.assets[i]=x; else S.assets.push(x); editAsset=null; }
